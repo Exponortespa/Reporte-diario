@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b2537">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reportes Faena">
+<title>Sistema de Reportes de Faena</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+<link rel="shortcut icon" href="favicon-32.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#eef2f7;--card:#fff;--ink:#12263a;--mut:#64748b;--line:#dbe3ec;--navy:#0b2537;--navy2:#123a52;--steel:#1d4e6b;--acc:#f59e0b;--acc-d:#b45309;--ok:#0a8754;--bad:#c93a3a;--info:#2563eb;--soft:#f6f9fc;--wa:#25d366}
+html,body{height:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:1280px;margin:0 auto;padding:14px 16px 60px}
+.hidden{display:none!important}
+/* LOGIN */
+.login-ov{position:fixed;inset:0;background:linear-gradient(135deg,#0b2537 0%,#1d4e6b 100%);display:flex;align-items:center;justify-content:center;z-index:200;padding:16px;min-height:100dvh}
+.login-card{background:#fff;border-radius:20px;padding:26px 22px 22px;width:min(370px,100%);box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.login-card .logo{width:64px;height:64px;border-radius:16px;background:var(--acc);color:#0b2537;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;margin:0 auto 12px}
+.login-card h2{text-align:center;color:var(--navy);font-size:16px;letter-spacing:.5px;margin-bottom:6px}
+.login-card .lsub{text-align:center;font-size:11.5px;color:var(--mut);margin-bottom:16px}
+.login-card .field{margin-bottom:11px}
+.login-card .btn{width:100%;margin-top:4px;padding:11px}
+.login-err{color:var(--bad);font-size:12px;font-weight:700;text-align:center;margin-top:8px;min-height:16px}
+.login-hint{margin-top:14px;padding:10px 12px;background:var(--soft);border-radius:10px;font-size:11px;color:var(--mut);line-height:1.55}
+.login-hint b{color:var(--navy)}
+/* TOPBAR */
+.topbar{background:linear-gradient(120deg,var(--navy),var(--steel));color:#fff;border-radius:16px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 26px rgba(11,37,55,.25)}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--acc);color:#0b2537;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;letter-spacing:.5px;flex:none}
+.brand h1{font-size:18px;letter-spacing:.5px}
+.brand p{font-size:11.5px;opacity:.75;margin-top:3px}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:inherit;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.4px}
+.chip.light{background:#eef4f9;border:1px solid #c9d6e2;color:var(--navy)}
+.chip.navy{background:var(--navy);border:1px solid var(--navy);color:#fff}
+.chip.gold{background:#fff7e6;border:1px solid #f2d9a4;color:#8a5a00}
+.chip.user{background:var(--acc);color:#3a2503;border:1px solid var(--acc)}
+.chip.role{background:#eef4f9;color:var(--navy);border:1px solid #c9d6e2}
+/* TABS */
+.tabs{display:flex;gap:8px;margin:14px 0;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.tab{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:700;font-size:12px;letter-spacing:.4px;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s}
+.tab:hover{border-color:var(--steel)}
+.tab.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.view{display:none}.view.active{display:block}
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(18,38,58,.05)}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.card-head h2{font-size:14.5px;letter-spacing:.4px;color:var(--navy)}
+.sub{font-size:11.5px;color:var(--mut);font-weight:600;line-height:1.45}
+.head-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* FORMS */
+.grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:11px}
+.filters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;align-items:end}
+.filters-grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px;align-items:end}
+.field label{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.5px;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px;font-family:inherit;background:#fff;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--steel);box-shadow:0 0 0 3px rgba(29,78,107,.12)}
+.field input[readonly]{background:#f1f5f9;color:var(--steel);font-weight:700}
+.field.inline{min-width:170px}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1}
+.wide{grid-column:1/-1}
+/* PETROLEO */
+.petroleo-box{border:1px dashed #c9d6e2;border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--soft)}
+.pet-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-weight:700;letter-spacing:.4px;font-size:13px;color:var(--navy)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--steel)}
+.cargas{margin-top:10px;display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.cargas-list{display:flex;gap:12px;flex-wrap:wrap}
+.carga-item label{display:block;font-size:10.5px;font-weight:700;color:var(--mut);letter-spacing:.5px;margin-bottom:5px}
+.carga-item input{border:1px solid var(--line);border-radius:9px;padding:9px 10px;font-size:13.5px;width:140px;font-family:inherit}
+.carga-total{background:var(--navy);color:#fff;border-radius:9px;padding:10px 14px;font-size:13px;font-weight:700}
+.carga-total b{color:var(--acc);font-size:15px;margin-left:6px}
+/* BUTTONS */
+.form-actions{display:flex;gap:9px;margin-top:14px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 15px;font-size:12.5px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:.15s;font-family:inherit;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(15,40,60,.12)}
+.btn:active{transform:translateY(0)}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#3a2503}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.bad{background:#fff;border-color:#eec9c9;color:var(--bad)}
+.btn.bad:hover{background:#fdf1f1}
+.btn.sec{background:var(--soft)}
+.btn.sm{padding:6px 11px;font-size:11.5px;border-radius:8px}
+.btn.word{background:#2b579a;border-color:#2b579a;color:#fff}
+.btn.excel{background:#1e7145;border-color:#1e7145;color:#fff}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:#fff}
+.btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+/* MSGS */
+.banner{background:#fff7e6;border:1px solid #f2d9a4;color:#8a5a00;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:700}
+.form-msg{margin-top:10px;font-size:12.5px;font-weight:700;border-radius:9px;padding:9px 12px;display:none}
+.form-msg.ok{display:block;background:#e8f6ef;border:1px solid #bfe4d2;color:var(--ok)}
+.form-msg.bad{display:block;background:#fdeeee;border:1px solid #f0c9c9;color:var(--bad)}
+.mini-msg{font-size:12px;font-weight:700}
+.mini-msg.ok{color:var(--ok)}
+.mini-msg.bad{color:var(--bad)}
+.suggest-list{position:absolute;left:0;right:0;top:calc(100% + 2px);z-index:60;max-height:240px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(18,38,58,.20);margin:0;padding:0;list-style:none}
+.suggest-item{display:block;padding:8px 12px;font-size:13px;color:var(--ink);cursor:pointer;border-bottom:1px solid var(--line)}
+.suggest-item:last-child{border-bottom:0}
+.suggest-item:hover,.suggest-item.active{background:var(--soft)}
+.suggest-item b{color:var(--navy);font-size:14px}
+.suggest-item small{color:var(--mut);font-weight:400}
+.suggest-empty{padding:10px 12px;font-size:12px;color:var(--mut)}
+/* POST-SAVE PANEL */
+.post-save{margin-top:14px;padding:14px;background:#e8f6ef;border:1px solid #bfe4d2;border-radius:12px;display:none}
+.post-save.show{display:block}
+.post-save h3{color:var(--ok);font-size:13px;margin-bottom:4px;letter-spacing:.3px}
+.post-save .ps-sub{font-size:11.5px;color:var(--mut);margin-bottom:10px}
+.post-save .ps-btns{display:flex;gap:9px;flex-wrap:wrap}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:11px;margin-bottom:14px}
+.kpi{border-radius:14px;padding:13px 15px;color:#fff}
+.kpi .k{font-size:10px;letter-spacing:.6px;opacity:.85;font-weight:700}
+.kpi .v{font-size:22px;font-weight:800;margin-top:5px}
+.kpi .u{font-size:10.5px;opacity:.75;font-weight:600}
+.kpi.c1{background:var(--navy)}.kpi.c2{background:var(--steel)}.kpi.c3{background:#0a8754}.kpi.c4{background:#8a5a00}.kpi.c5{background:#3f4c5f}.kpi.c6{background:#7c3aed}
+/* TABLES */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+.tb th{background:var(--navy);color:#fff;text-align:left;padding:8px 10px;font-size:10.5px;letter-spacing:.5px;white-space:nowrap}
+.tb th.num{text-align:right}
+.tb td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tb tr:nth-child(even) td{background:#f8fafc}
+.tb td.num{text-align:right;font-weight:700}
+.tb tfoot td{font-weight:800;background:#eef4f9;border-top:2px solid var(--navy)}
+.tb input,.tb select{border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-size:12px;width:100%;min-width:80px;font-family:inherit}
+.tb .acts{white-space:nowrap}
+.tb .acts .btn{margin:2px 2px 2px 0}
+.scrollable{max-height:560px;overflow:auto;-webkit-overflow-scrolling:touch}
+/* REPORT CARDS */
+.rep-list{display:flex;flex-direction:column;gap:9px}
+.rep-card{border:1px solid var(--line);border-radius:12px;padding:11px 13px;background:#fbfdff}
+.rep-card.editing{border-color:var(--acc);box-shadow:0 0 0 2px rgba(245,158,11,.25)}
+.rep-card.alert-on{border-left:4px solid var(--bad)}
+.rep-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:7px}
+.rep-title{font-weight:800;font-size:13px;color:var(--navy)}
+.rep-fechas{font-size:11.5px;color:var(--mut);font-weight:600}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px 12px}
+.rep-item .k{font-size:9.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+.rep-item .v{font-weight:700;font-size:12.5px;margin-top:2px;word-break:break-word}
+.rep-actions{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+.obs-badge{display:inline-flex;align-items:center;background:#e8f0fb;border:1px solid #c6d8f0;color:#2b579a;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;letter-spacing:.3px}
+.chips-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.empty{padding:22px;text-align:center;color:var(--mut);font-size:12.5px;border:1px dashed var(--line);border-radius:12px;background:#fbfdff}
+/* SUBTABS */
+.subtabs{display:flex;gap:6px;border-bottom:2px solid var(--line);margin:4px 0 12px;flex-wrap:wrap}
+.subtab{border:none;background:transparent;padding:9px 14px;font-weight:700;font-size:12px;letter-spacing:.4px;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-family:inherit}
+.subtab.active{color:var(--navy);border-bottom-color:var(--acc)}
+/* DETAIL */
+.det-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}
+.det-item{background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+.det-item .k{font-size:9.5px;color:var(--mut);font-weight:700;letter-spacing:.4px}
+.det-item .v{font-weight:700;margin-top:3px;font-size:13px;word-break:break-word}
+.det-obs{margin-top:10px;background:#fff7e6;border:1px solid #f2d9a4;border-radius:10px;padding:10px 12px}
+.det-obs h4{font-size:10.5px;letter-spacing:.5px;color:#8a5a00;margin-bottom:4px}
+.det-obs p{font-size:12.5px}
+/* VALUE ADICIONAL */
+.va-grid{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.va-grid .field{min-width:170px}
+.m3-break{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:11px 13px;font-weight:700;font-size:12.5px;color:var(--navy)}
+.m3-break .plus,.m3-break .eq{font-size:17px;color:var(--mut);font-weight:800}
+.m3-new{background:var(--navy);color:#fff;border-radius:9px;padding:9px 14px}
+.m3-new b{color:var(--acc);font-size:15px;margin-left:6px}
+/* PERIOD BTNS */
+.pbtns{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+.pbtn{border:none;background:#fff;padding:8px 12px;font-weight:700;font-size:11px;letter-spacing:.4px;cursor:pointer;color:var(--mut);font-family:inherit;white-space:nowrap}
+.pbtn.active{background:var(--acc);color:#3a2503}
+/* CHARTS */
+canvas.chart{width:100%;height:240px;display:block;margin-top:12px}
+/* EXTRAS */
+.extras-list{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.extra-item{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:12.5px;flex-wrap:wrap}
+.extra-item b{color:var(--navy)}
+/* MODAL */
+.modal-ov{position:fixed;inset:0;background:rgba(9,24,36,.55);display:flex;align-items:center;justify-content:center;z-index:120;padding:16px;overflow:auto}
+.modal{background:#fff;border-radius:16px;padding:20px;width:min(430px,100%);box-shadow:0 24px 60px rgba(0,0,0,.3);margin:auto}
+.modal h3{color:var(--navy);margin-bottom:12px;letter-spacing:.4px;font-size:14.5px}
+.modal .field{margin-bottom:8px}
+/* BACKUP */
+.backup-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:11px;margin-top:12px}
+.bz{border:1px dashed #c9d6e2;border-radius:12px;padding:12px 14px;background:var(--soft);display:flex;flex-direction:column;gap:6px}
+.bz h4{font-size:11.5px;color:var(--navy);letter-spacing:.4px}
+.bz p{font-size:11px;color:var(--mut);line-height:1.45}
+.bz textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px;font-size:11.5px;font-family:inherit;resize:vertical}
+.import-panel{margin-top:12px;background:#fff7e6;border:1px solid #f2d9a4;border-radius:12px;padding:13px}
+/* ALERTS */
+.alert-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.alert-item{border-radius:10px;padding:10px 12px;font-size:12px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.alert-item.alta{background:#fde8e8;border:1px solid #f5b8b8;color:#991b1b}
+.alert-item.media{background:#fff3e0;border:1px solid #f5d99c;color:#92400e}
+.alert-item.baja{background:#fff9e6;border:1px solid #f5e89c;color:#854d0e}
+.alert-item .al-main{font-weight:700}
+.alert-item .al-meta{font-size:10.5px;opacity:.85;font-weight:600}
+.alert-sev{font-weight:800;letter-spacing:.4px;font-size:9.5px;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.5)}
+/* KEYWORD CONFIG */
+.kw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;margin-top:10px}
+.kw-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12px}
+.kw-item b{color:var(--navy);text-transform:lowercase}
+.kw-sev{font-size:9px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.3px;text-transform:uppercase}
+.kw-sev.alta{background:#fde8e8;color:#991b1b}
+.kw-sev.media{background:#fff3e0;color:#92400e}
+.kw-sev.baja{background:#fff9e6;color:#854d0e}
+/* ADMIN LOCK */
+.admin-only{position:relative}
+.admin-only::after{content:'SOLO ADMIN';position:absolute;top:8px;right:8px;background:var(--acc);color:#3a2503;font-size:8.5px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.4px}
+/* WHATSAPP PREVIEW */
+.wa-preview{margin-top:10px;background:var(--soft);border:1px solid var(--line);border-radius:9px;padding:10px;font-size:11.5px;white-space:pre-wrap;word-break:break-word;color:var(--ink);max-height:200px;overflow:auto;font-family:'Segoe UI',monospace}
+/* RESPONSIVE */
+@media(max-width:720px){.brand h1{font-size:15px}.brand p{font-size:10.5px}.kpis{grid-template-columns:1fr 1fr}.grid-form{grid-template-columns:1fr 1fr}.card{padding:13px}.topbar{padding:12px 14px}}
+@media(max-width:480px){.kpis,.grid-form,.filters-grid-2{grid-template-columns:1fr}.btn{padding:8px 12px;font-size:11.5px}.tab{padding:8px 12px;font-size:11px}}
+</style>
+</head>
+<body>
+<!-- ===================== LOGIN ===================== -->
+<div class="login-ov" id="login-screen">
+  <div class="login-card">
+    <div class="logo">SR</div>
+    <h2>SISTEMA DE REPORTES DE FAENA</h2>
+    <p class="lsub">Control de operarios · horómetros · petróleo · producción M3</p>
+    <div class="field"><label>USUARIO</label><input id="login-user" type="text" autocomplete="username" placeholder="admin / conductor"></div>
+    <div class="field"><label>CONTRASEÑA</label><input id="login-pass" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+    <button class="btn pri" id="btn-login" type="button">INGRESAR</button>
+    <div class="login-err" id="login-err"></div>
+    <div class="login-hint">
+      <b>Acceso Administrador:</b> usuario <b>admin</b> · contraseña <b>explo26</b><br>
+      <b>Acceso Conductor:</b> usuario <b>conductor</b> · contraseña <b>Explonorte</b><br>
+      <span style="opacity:.7">El conductor puede crear y modificar reportes. Solo el administrador puede eliminar.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div class="app-shell hidden" id="app-shell">
+<div class="wrap">
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">SR</div>
+    <div><h1>SISTEMA DE REPORTES DE FAENA</h1><p>Control de operarios · horómetros · petróleo · producción M3</p></div>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="chip-hoy"></span>
+    <span class="chip user" id="chip-user"></span>
+    <span class="chip role" id="chip-role"></span>
+    <button class="btn sm sec" id="btn-logout" type="button">SALIR</button>
+    <button class="btn acc" id="btn-top-exportar" type="button">RESPALDO / EXPORTAR</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="reportes" type="button">REPORTES</button>
+  <button class="tab" data-tab="personal" data-admin="1" type="button">PERSONAL</button>
+  <button class="tab" data-tab="m3" type="button">OPERARIO M3</button>
+  <button class="tab" data-tab="histop" type="button">HISTORIAL OPERARIO</button>
+  <button class="tab" data-tab="histsup" data-admin="1" type="button">HIST. SUPERVISOR</button>
+  <button class="tab" data-tab="stats" data-admin="1" type="button">ESTADÍSTICAS</button>
+  <button class="tab" data-tab="respaldo" type="button">RESPALDO / EXPORTAR</button>
+</nav>
+
+<!-- ============ PESTAÑA REPORTES ============ -->
+<section class="view active" id="view-reportes">
+  <div class="card">
+    <div class="card-head">
+      <h2>NUEVO REPORT</h2>
+      <div id="edit-banner" class="banner hidden"></div>
+    </div>
+    <div class="grid-form">
+      <div class="field"><label>FAENA *</label>
+        <div class="row"><select id="f-faena"></select><button id="btn-nueva-faena" class="btn sm acc open-faena-modal" type="button">+ NUEVA</button></div>
+      </div>
+      <div class="field"><label>N° REPORT</label><input id="f-nreport" type="text" placeholder="Ej: 145" autocomplete="off"><span id="f-nreport-msg" class="mini-msg" style="display:block;margin-top:4px;min-height:14px"></span></div>
+      <div class="field"><label>FECHA *</label><input id="f-fecha" type="date"></div>
+      <div class="field"><label>SUPERVISOR (OPCIONAL)</label><input id="f-supervisor" type="text" placeholder="Nombre del supervisor"></div>
+      <div class="field"><label>OPERARIO *</label><input id="f-operario" type="text" list="dl-operarios" placeholder="Nombre del operario"></div>
+      <datalist id="dl-operarios"></datalist>
+      <div class="field"><label>RUT</label><input id="f-rut" type="text" placeholder="12.345.678-9"></div>
+      <div class="field"><label>HORA INICIO</label><input id="f-hini" type="time"></div>
+      <div class="field"><label>HORA FIN</label><input id="f-hfin" type="time"></div>
+      <div class="field"><label>TOTAL HORAS (AUTOMÁTICO)</label><input id="f-thoras" type="text" readonly placeholder="00:00"></div>
+      <div class="field" style="position:relative"><label>PATENTE</label><input id="f-patente" type="text" autocomplete="off" placeholder="Escriba patente, letras o número (ej: LRVR, 89, mercedes)"><div id="patente-suggest" class="suggest-list hidden"></div><span id="veh-info" class="mini-msg" style="display:block;margin-top:4px;min-height:14px"></span></div>
+      <div class="field"><label>EQUIPO / TIPO</label><input id="f-equipo" type="text" placeholder="Camión Aljibe..."></div>
+      <div class="field"><label>MARCA</label><input id="f-marca" type="text" placeholder="MERCEDES BENZ..."></div>
+      <div class="field"><label>MODELO</label><input id="f-modelo" type="text" placeholder="3336 K..."></div>
+      <div class="field"><label>AÑO</label><input id="f-anio" type="text" placeholder="2011"></div>
+      <div class="field"><label>HORÓMETRO INICIAL (NÚMERO)</label><input id="f-hoini" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Solo números"></div>
+      <div class="field"><label>HORÓMETRO FINAL (NÚMERO)</label><input id="f-hofin" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Solo números"></div>
+      <div class="field"><label>TOTAL HORÓMETRO (AUTOMÁTICO)</label><input id="f-thoro" type="text" readonly placeholder="Final − Inicial"></div>
+      <div class="field"><label>KILÓMETROS</label><input id="f-km" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Km recorridos"></div>
+    </div>
+    <div class="petroleo-box">
+      <div class="pet-head">
+        <span>PETRÓLEO</span>
+        <label class="chk"><input type="checkbox" id="p-si"> SI</label>
+        <label class="chk"><input type="checkbox" id="p-no"> NO</label>
+      </div>
+      <div id="p-cargas" class="cargas hidden">
+        <div id="p-cargas-list" class="cargas-list"></div>
+        <button id="p-add-carga" class="btn sm sec" type="button">+ SEGUNDA CARGA</button>
+        <div class="carga-total">TOTAL LITROS: <b id="p-total-litros">0</b> L</div>
+      </div>
+    </div>
+    <div class="grid-form">
+      <div class="field"><label>M3 (OPCIONAL)</label><input id="f-m3" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Cantidad M3"></div>
+      <div class="field wide"><label>OBSERVACIONES</label><textarea id="f-obs" rows="2" placeholder="Observaciones del report... (el sistema detecta automáticamente palabras como: horómetro dañado, averiado, falla, roto, fuga)"></textarea></div>
+    </div>
+    <div class="form-actions">
+      <button id="btn-guardar-report" class="btn pri" type="button">GUARDAR REPORT</button>
+      <button id="btn-cancelar-edicion" class="btn bad hidden" type="button">CANCELAR EDICIÓN</button>
+      <button id="btn-limpiar" class="btn sec" type="button">LIMPIAR</button>
+    </div>
+    <div id="form-msg" class="form-msg"></div>
+    <!-- Panel post-guardado: WhatsApp + Excel -->
+    <div id="post-save" class="post-save">
+      <h3>✓ REPORT GUARDADO EN EL DISPOSITIVO</h3>
+      <p class="ps-sub" id="ps-sub">Ahora puede descargar el Excel del report y enviarlo por WhatsApp al número +56 9 5520 1534.</p>
+      <div class="ps-btns">
+        <button id="btn-ps-ver" class="btn pri" type="button">VER REPORTE</button>
+        <button id="btn-ps-excel" class="btn excel" type="button">DESCARGAR EXCEL</button>
+        <button id="btn-ps-whatsapp" class="btn wa" type="button">ENVIAR POR WHATSAPP</button>
+        <button id="btn-ps-cerrar" class="btn sec" type="button">CERRAR</button>
+      </div>
+      <div class="wa-preview hidden" id="wa-preview"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>ÚLTIMOS REPORTES</h2><span class="chip light" id="count-ultimos">0</span></div>
+    <div id="lista-ultimos" class="rep-list scrollable"></div>
+  </div>
+</section>
+<!-- ============ PESTAÑA PERSONAL ============ -->
+<section class="view" id="view-personal">
+  <div class="card admin-only">
+    <div class="card-head"><h2>AÑADIR PERSONAL</h2><span class="sub">REPORT y M3 base son opcionales: los reportes del operario se suman automáticamente</span></div>
+    <div class="grid-form">
+      <div class="field"><label>NOMBRE *</label><input id="per-nombre" type="text" placeholder="Nombre completo"></div>
+      <div class="field"><label>RUT</label><input id="per-rut" type="text" placeholder="12.345.678-9"></div>
+      <div class="field"><label>PATENTE</label><input id="per-patente" type="text" placeholder="ABCD12"></div>
+      <div class="field"><label>ACOPIO</label><input id="per-acopio" type="text" placeholder="Acopio asignado"></div>
+      <div class="field"><label>REPORT (BASE)</label><input id="per-report" type="number" min="0" step="1" placeholder="0"></div>
+      <div class="field"><label>M3 (BASE)</label><input id="per-m3" type="number" min="0" step="0.01" placeholder="0"></div>
+    </div>
+    <div class="form-actions"><button id="btn-add-persona" class="btn pri" type="button">AÑADIR PERSONA</button><span id="per-msg" class="mini-msg"></span></div>
+  </div>
+  <div class="card admin-only">
+    <div class="card-head"><h2>DOTACIÓN REGISTRADA</h2><span class="chip light" id="count-personal">0</span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>NOMBRE</th><th>RUT</th><th>PATENTE</th><th>ACOPIO</th><th class="num">REPORT</th><th class="num">M3</th><th>ACCIONES</th></tr></thead>
+        <tbody id="tb-personal"></tbody>
+      </table>
+    </div>
+  </div>
+  <div class="card admin-only">
+    <div class="card-head"><h2>VEHÍCULOS / FLOTA</h2><span class="chip gold">SOLO ADMINISTRADOR</span></div>
+    <div class="sub">Registre los vehículos con su patente y datos. Al elegir una patente en el report los datos se cargan automáticamente. Puede importar una lista pegando texto (patente, equipo, marca, modelo, año separados por coma o tabulación).</div>
+    <div class="grid-form" style="margin-top:11px">
+      <div class="field"><label>PATENTE *</label><input id="veh-patente" type="text" placeholder="ABCD12"></div>
+      <div class="field"><label>EQUIPO / TIPO</label><input id="veh-equipo" type="text" placeholder="Camión / Cargador..."></div>
+      <div class="field"><label>MARCA</label><input id="veh-marca" type="text" placeholder="Volvo, Caterpillar..."></div>
+      <div class="field"><label>MODELO</label><input id="veh-modelo" type="text" placeholder="FMX, 966H..."></div>
+      <div class="field"><label>AÑO</label><input id="veh-anio" type="text" placeholder="2022"></div>
+    </div>
+    <div class="form-actions"><button id="btn-add-vehiculo" class="btn pri" type="button">AÑADIR VEHÍCULO</button><button id="btn-import-veh" class="btn acc" type="button">IMPORTAR LISTA</button><span id="veh-msg" class="mini-msg"></span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>PATENTE</th><th>EQUIPO</th><th>MARCA</th><th>MODELO</th><th>AÑO</th><th>ACCIONES</th></tr></thead>
+        <tbody id="tb-vehiculos"></tbody>
+      </table>
+    </div>
+    <div id="veh-import-box" class="hidden" style="margin-top:10px">
+      <div class="field"><label>PEGUE LA LISTA (una línea por vehículo: patente, equipo, marca, modelo, año)</label><textarea id="veh-import-text" rows="5" placeholder="ABCD12,Camión,Volvo,FMX,2022&#10;XY7890,Cargador,Caterpillar,966H,2021"></textarea></div>
+      <div class="form-actions"><button id="btn-import-veh-ok" class="btn ok" type="button">IMPORTAR</button><button id="btn-import-veh-cancel" class="btn sec" type="button">CANCELAR</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PESTAÑA OPERARIO M3 ============ -->
+<section class="view" id="view-m3">
+  <div class="card">
+    <div class="card-head">
+      <h2>M3 POR OPERARIO</h2>
+      <div class="head-btns">
+        <div class="field inline"><select id="m3-faena"></select></div>
+        <span class="chip navy" id="m3-total-chip">TOTAL M3: 0</span>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>OPERARIO</th><th class="num">N° REPORTES</th><th class="num">REPORTES CON M3</th><th class="num">M3 (REPORTES)</th><th class="num">M3 MANUAL (OPCIONAL)</th><th class="num">TOTAL M3</th></tr></thead>
+        <tbody id="tb-m3"></tbody>
+        <tfoot id="tf-m3"></tfoot>
+      </table>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>AÑADIR M3 MANUAL (OPCIONAL)</h2><span class="sub">Registre una cantidad M3 que no proviene de un report</span></div>
+    <div class="filters-grid">
+      <div class="field"><label>OPERARIO *</label><select id="m3x-operario"></select></div>
+      <div class="field"><label>CANTIDAD M3 *</label><input type="number" id="m3x-cant" min="0" step="0.01" placeholder="0"></div>
+      <div class="field"><label>FECHA (OPCIONAL)</label><input type="date" id="m3x-fecha"></div>
+      <div class="field"><label>FAENA (OPCIONAL)</label><select id="m3x-faena"></select></div>
+    </div>
+    <div class="form-actions"><button id="btn-add-m3x" class="btn pri" type="button">AÑADIR M3</button><span id="m3x-msg" class="mini-msg"></span></div>
+    <div id="lista-m3x" class="extras-list"></div>
+  </div>
+</section>
+
+<!-- ============ PESTAÑA HISTORIAL OPERARIO ============ -->
+<section class="view" id="view-histop">
+  <div class="card">
+    <div class="card-head"><h2>HISTORIAL POR OPERARIO</h2><button class="btn sm acc open-faena-modal" type="button">+ NUEVA FAENA</button></div>
+    <div class="filters-grid">
+      <div class="field"><label>FAENA</label><select id="ho-faena"></select></div>
+      <div class="field"><label>OPERARIO</label><select id="ho-operario"></select></div>
+    </div>
+    <div id="ho-chips" class="chips-row"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>REPORTES</h2><span class="sub">Use MODIFICAR para editar y GUARDAR para conservar los cambios</span></div>
+    <div id="lista-histop" class="rep-list"></div>
+  </div>
+</section>
+<!-- ============ PESTAÑA HIST. SUPERVISOR ============ -->
+<section class="view" id="view-histsup">
+  <div class="card">
+    <div class="card-head"><h2>VISTA SUPERVISOR</h2><span class="sub">Reportes por faena · detalle y observaciones</span></div>
+    <div class="filters-grid">
+      <div class="field"><label>FAENA</label><select id="hs-faena"></select></div>
+    </div>
+    <div id="hs-chips" class="chips-row"></div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>REPORTES DE LA FAENA</h2><span class="sub">Presione VER DETALLE para ver el report completo</span></div>
+    <div id="lista-histsup" class="rep-list"></div>
+  </div>
+  <div class="card hidden" id="hs-detalle-card">
+    <div class="card-head">
+      <h2 id="hs-detalle-title">DETALLE DEL REPORT</h2>
+      <div class="head-btns">
+        <button id="btn-hs-editar" class="btn sm acc" type="button">EDITAR REPORT</button>
+        <button id="btn-hs-cerrar" class="btn sm sec" type="button">CERRAR</button>
+      </div>
+    </div>
+    <div class="subtabs">
+      <button class="subtab active" data-sub="detalle" type="button">DETALLE REPORT</button>
+      <button class="subtab" data-sub="obs" type="button">OBSERVACIONES SUPERVISOR</button>
+    </div>
+    <div id="hs-detalle" class="subview"></div>
+    <div id="hs-obs" class="subview hidden">
+      <div class="field"><label>OBSERVACIONES DEL SUPERVISOR</label><textarea id="hs-obs-text" rows="4" placeholder="Escriba aquí las observaciones del supervisor para este report..."></textarea></div>
+      <div class="form-actions"><button id="btn-guardar-obs" class="btn pri" type="button">GUARDAR OBSERVACIÓN</button><span id="hs-obs-saved" class="mini-msg"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PESTAÑA ESTADÍSTICAS ============ -->
+<section class="view" id="view-stats">
+  <div class="card">
+    <div class="card-head"><h2>FILTROS DE ESTADÍSTICAS</h2><button class="btn sm acc open-faena-modal" type="button">+ NUEVA FAENA</button></div>
+    <div class="sub" style="margin-bottom:10px">Resumen total e individual por conductor, faena o equipo/máquina. Use el rango de fechas o el período rápido (día/semana/mes/total).</div>
+    <div class="filters-grid-2">
+      <div class="field"><label>FAENA</label><select id="st-faena"></select></div>
+      <div class="field"><label>OPERARIO (CONDUCTOR)</label><select id="st-operario"></select></div>
+      <div class="field"><label>EQUIPO / MÁQUINA</label><select id="st-equipo"></select></div>
+      <div class="field"><label>DESDE</label><input type="date" id="st-desde"></div>
+      <div class="field"><label>HASTA</label><input type="date" id="st-hasta"></div>
+      <div class="field"><label>PERÍODO RÁPIDO</label>
+        <div class="pbtns">
+          <button class="pbtn" data-p="dia" type="button">DÍA</button>
+          <button class="pbtn" data-p="semana" type="button">SEMANA</button>
+          <button class="pbtn" data-p="mes" type="button">MES</button>
+          <button class="pbtn active" data-p="total" type="button">TOTAL</button>
+        </div>
+      </div>
+      <div class="field hidden" id="st-ref-wrap"><label>FECHA REFERENCIA</label><input type="date" id="st-fecha"></div>
+    </div>
+    <div class="form-actions"><button class="btn pri" id="btn-st-aplicar" type="button">APLICAR FILTROS</button><span class="sub" id="st-rango-lbl"></span></div>
+  </div>
+  <div class="kpis" id="st-kpis"></div>
+
+  <div class="card">
+    <div class="card-head"><h2>RESUMEN POR CONDUCTOR</h2><span class="sub">Horas hombre por día/semana/mes · M3 · kilómetros · petróleo acumulado</span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>OPERARIO</th><th class="num">REPORTES</th><th class="num">HRS/DÍA</th><th class="num">HRS/SEM</th><th class="num">HRS/MES</th><th class="num">HRS TOTAL</th><th class="num">M3</th><th class="num">KM</th><th class="num">PETRÓLEO L</th></tr></thead>
+        <tbody id="tb-stats-conductor"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>RESUMEN POR EQUIPO / MÁQUINA</h2><span class="sub">Horas máquina (horómetro) · kilómetros · petróleo · M3 acumulado por equipo</span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>EQUIPO</th><th class="num">REPORTES</th><th class="num">HORAS MÁQUINA</th><th class="num">KM</th><th class="num">PETRÓLEO L</th><th class="num">M3</th></tr></thead>
+        <tbody id="tb-stats-equipo"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>RESUMEN POR FAENA</h2></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>FAENA</th><th class="num">REPORTES</th><th class="num">M3</th><th class="num">HORAS</th><th class="num">HORÓMETRO</th><th class="num">PETRÓLEO L</th><th class="num">KM</th></tr></thead>
+        <tbody id="tb-stats-faena"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>ALERTAS DE OBSERVACIONES</h2><span class="sub">Detección automática de problemas en observaciones (color según gravedad)</span></div>
+    <div id="st-alert-chips" class="chips-row" style="margin-top:0;margin-bottom:10px"></div>
+    <div id="alert-list" class="alert-list"></div>
+  </div>
+
+  <div class="card admin-only" id="kw-config-card">
+    <div class="card-head"><h2>CONFIGURACIÓN DE PALABRAS CLAVE DE ALERTA</h2><span class="chip gold">SOLO ADMINISTRADOR</span></div>
+    <div class="sub">Añada o quite palabras que el sistema buscará en las observaciones para generar alertas. Las palabras existentes por defecto: horómetro dañado, averiado, falla, roto, fuga.</div>
+    <div class="form-actions" style="margin-top:11px">
+      <div class="field" style="flex:1;min-width:160px"><label>PALABRA / FRASE</label><input id="kw-word" type="text" placeholder="Ej: sobrecalentamiento"></div>
+      <div class="field" style="min-width:140px"><label>GRAVEDAD</label><select id="kw-level"><option value="alta">ALTA (rojo)</option><option value="media">MEDIA (naranjo)</option><option value="baja">BAJA (amarillo)</option></select></div>
+      <button class="btn pri" id="btn-add-kw" type="button">AÑADIR PALABRA</button>
+    </div>
+    <div id="kw-list" class="kw-grid"></div>
+  </div>
+
+  <div class="card admin-only" id="server-config-card">
+    <div class="card-head"><h2>CONFIGURACIÓN DEL SERVIDOR DE EXCEL</h2><span class="chip gold">SOLO ADMINISTRADOR</span></div>
+    <div class="sub">URL de su servidor donde se subirán los Excel para generar un enlace público. Al enviar un report por WhatsApp, el Excel se sube aquí y el enlace se incluye automáticamente en el mensaje. Use el mismo token que ya tiene configurado para el camión petrolero. El servidor debe aceptar POST multipart (campo "file" + campo "token") y responder JSON con el enlace (campo url, link, file.url o path) o el enlace en texto plano.</div>
+    <div class="field" style="margin-top:11px"><label>ENDPOINT DE SUBIDA (URL HTTPS) *</label><input id="cfg-upload-url" type="text" placeholder="https://www.explonortespa.com/despachos/upload_excel.php"></div>
+    <div class="field"><label>TOKEN DE ACCESO</label><input id="cfg-upload-token" type="text" placeholder="Mismo token del camión petrolero"></div>
+    <div class="form-actions"><button id="btn-save-config" class="btn pri" type="button">GUARDAR CONFIGURACIÓN</button><button id="btn-test-upload" class="btn acc" type="button">PROBAR SUBIDA</button><span id="cfg-msg" class="mini-msg"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>VALOR ADICIONAL M3</h2><span class="sub">Si ingresa un valor manualmente, se suma a los M3 de los reportes filtrados y muestra el nuevo total</span></div>
+    <div class="va-grid">
+      <div class="field"><label>VALOR ADICIONAL M3</label><input type="number" id="st-m3-add" min="0" step="0.01" placeholder="0"></div>
+      <div class="m3-break">M3 REPORTES: <b id="st-m3-base">0</b><span class="plus">+</span><span>VALOR ADICIONAL: <b id="st-m3-addlbl">0</b></span><span class="eq">=</span><span class="m3-new">NUEVO TOTAL M3<b id="st-m3-new">0</b></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>HORAS TRABAJADAS POR PERSONAL</h2><span class="sub">Cálculo en función del TOTAL HORAS de los reportes del operario</span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>OPERARIO</th><th class="num">N° REPORTES</th><th class="num">HORAS TRABAJADAS</th></tr></thead>
+        <tbody id="tb-horas-personal"></tbody>
+      </table>
+    </div>
+    <canvas id="ch-horas" class="chart"></canvas>
+  </div>
+  <div class="card">
+    <div class="card-head"><h2>PRODUCCIÓN POR DÍA</h2><span class="sub">Solo reportes con M3 · use los filtros para ver el día, la semana, el mes o el total histórico</span></div>
+    <div class="tbl-wrap">
+      <table class="tb">
+        <thead><tr><th>FECHA</th><th class="num">N° REPORTES CON M3</th><th class="num">M3 PRODUCIDOS</th></tr></thead>
+        <tbody id="tb-prod-dia"></tbody>
+      </table>
+    </div>
+    <canvas id="ch-prod" class="chart"></canvas>
+  </div>
+</section>
+
+<!-- ============ PESTAÑA RESPALDO / EXPORTAR ============ -->
+<section class="view" id="view-respaldo">
+  <div class="card">
+    <div class="card-head"><h2>EXPORTAR REPORTES (WORD Y EXCEL)</h2><span class="chip light" id="ex-count">0 REPORTES</span></div>
+    <div class="sub">Exporte por DÍA, SEMANA, MES, RANGO DE FECHAS o TOTAL HISTÓRICO. Puede exportar todos los reportes completos o solo los de un operario específico. Word incluye informe ejecutivo con gráficos; Excel incluye todas las hojas con bordes y autofiltro.</div>
+    <div class="filters-grid" style="margin-top:12px">
+      <div class="field"><label>FAENA</label><select id="ex-faena"></select></div>
+      <div class="field"><label>OPERARIO</label><select id="ex-operario"></select></div>
+      <div class="field"><label>PERÍODO</label>
+        <div class="pbtns">
+          <button class="pbtn xpbtn" data-xp="dia" type="button">DÍA</button>
+          <button class="pbtn xpbtn" data-xp="semana" type="button">SEMANA</button>
+          <button class="pbtn xpbtn" data-xp="mes" type="button">MES</button>
+          <button class="pbtn xpbtn" data-xp="rango" type="button">RANGO</button>
+          <button class="pbtn xpbtn active" data-xp="total" type="button">TOTAL</button>
+        </div>
+      </div>
+      <div class="field hidden" id="ex-row-dia"><label>DÍA A EXPORTAR</label><input type="date" id="ex-dia"></div>
+      <div class="field hidden" id="ex-row-semana"><label>SEMANA (CUALQUIER DÍA DE ESA SEMANA)</label><input type="date" id="ex-semana"></div>
+      <div class="field hidden" id="ex-row-mes"><label>MES A EXPORTAR</label><input type="month" id="ex-mes" placeholder="YYYY-MM"></div>
+      <div class="field hidden" id="ex-row-desde"><label>DESDE (FECHA)</label><input type="date" id="ex-desde"></div>
+      <div class="field hidden" id="ex-row-hasta"><label>HASTA (FECHA)</label><input type="date" id="ex-hasta"></div>
+    </div>
+    <div class="form-actions">
+      <button id="btn-exp-word" class="btn word" type="button">EXPORTAR WORD</button>
+      <button id="btn-exp-excel" class="btn excel" type="button">EXPORTAR EXCEL</button>
+      <button id="btn-exp-todos" class="btn excel" type="button">EXPORTAR TODOS LOS REPORT</button>
+      <span class="sub" id="ex-rango-lbl"></span>
+    </div>
+  </div>
+
+  <div class="card admin-only">
+    <div class="card-head"><h2>IMPORTAR EXCEL AL SISTEMA</h2><span class="chip gold">SOLO ADMINISTRADOR</span></div>
+    <div class="sub">Suba un archivo Excel (.xls exportado por este sistema) y los reportes se traspasarán automáticamente a la base de datos. Los reportes con el mismo N° de report y faena se actualizan; los nuevos se agregan.</div>
+    <div class="form-actions" style="margin-top:11px">
+      <input type="file" id="imp-excel-file" accept=".xls,.xml,application/vnd.ms-excel,text/xml" class="hidden">
+      <button id="btn-imp-excel" class="btn excel" type="button">SELECCIONAR ARCHIVO EXCEL</button>
+      <span id="imp-msg" class="mini-msg"></span>
+    </div>
+    <div id="imp-panel" class="import-panel hidden">
+      <p id="imp-info" style="font-weight:700;margin-bottom:8px"></p>
+      <div class="form-actions" style="margin-top:0">
+        <button id="imp-reemplazar" class="btn pri" type="button">REEMPLAZAR TODO</button>
+        <button id="imp-fusionar" class="btn ok" type="button">FUSIONAR / ACTUALIZAR</button>
+        <button id="imp-cancelar" class="btn sec" type="button">CANCELAR</button>
+      </div>
+      <p class="sub" style="margin-top:8px">REEMPLAZAR borra todo y deja solo lo importado. FUSIONAR conserva lo actual y agrega/actualiza los registros del Excel.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>RESPALDO DE LA BASE DE DATOS (ONLINE / OFFLINE)</h2><span class="chip light" id="bd-stats"></span></div>
+    <div class="sub">Guarde una copia de TODOS los datos (faenas, personal, reportes y M3) para traspasarlos a otro navegador, otro teléfono o computador.</div>
+    <div class="backup-grid">
+      <div class="bz">
+        <h4>1 · EXPORTAR RESPALDO (OFFLINE)</h4>
+        <p>Descarga un archivo .json con toda la base de datos.</p>
+        <button id="bd-exportar" class="btn pri" type="button">DESCARGAR RESPALDO (.JSON)</button>
+      </div>
+      <div class="bz">
+        <h4>2 · CÓDIGO DE RESPALDO (ONLINE)</h4>
+        <p>Genera un código portable con todos los datos.</p>
+        <button id="bd-copiar" class="btn pri" type="button">GENERAR / COPIAR CÓDIGO</button>
+      </div>
+      <div class="bz">
+        <h4>3 · IMPORTAR DESDE ARCHIVO</h4>
+        <p>Restaure un respaldo .json descargado previamente.</p>
+        <input type="file" id="bd-file" accept=".json,application/json" class="hidden">
+        <button id="bd-file-btn" class="btn ok" type="button">SELECCIONAR ARCHIVO .JSON</button>
+      </div>
+      <div class="bz">
+        <h4>4 · IMPORTAR DESDE CÓDIGO</h4>
+        <p>Pegue aquí el código de respaldo recibido y restáurelo.</p>
+        <textarea id="bd-codigo" rows="3" placeholder="Pegue aquí el código de respaldo..."></textarea>
+        <button id="bd-restaurar" class="btn ok" type="button">RESTAURAR DESDE CÓDIGO</button>
+      </div>
+    </div>
+    <div id="bd-import-panel" class="import-panel hidden">
+      <p id="bd-imp-info" style="font-weight:700;margin-bottom:8px"></p>
+      <div class="form-actions" style="margin-top:0">
+        <button id="bd-reemplazar" class="btn pri" type="button">REEMPLAZAR TODO</button>
+        <button id="bd-fusionar" class="btn ok" type="button">FUSIONAR CON LO ACTUAL</button>
+        <button id="bd-cancelar" class="btn sec" type="button">CANCELAR</button>
+      </div>
+      <p class="sub" style="margin-top:8px">REEMPLAZAR borra lo actual y deja solo el respaldo. FUSIONAR conserva lo actual y agrega los registros del respaldo que falten.</p>
+    </div>
+    <div class="form-actions admin-only" style="margin-top:12px"><button id="bd-borrar" class="btn bad" type="button">BORRAR TODA LA BASE DE DATOS</button><span id="bd-msg" class="mini-msg"></span></div>
+    <p class="sub admin-only" style="margin-top:6px;color:#b91c1c">⚠ Zona de riesgo (solo administrador): aquí se eliminarán TODOS los datos. El sistema le preguntará 3 veces y le ofrecerá descargar el respaldo JSON antes de borrar.</p>
+  </div>
+</section>
+
+<!-- ============ MODAL NUEVA FAENA ============ -->
+<div class="modal-ov hidden" id="modal-faena">
+  <div class="modal">
+    <h3>NUEVA FAENA</h3>
+    <div class="field"><label>NOMBRE DE LA FAENA *</label><input id="inp-nueva-faena" type="text" placeholder="Ej: ROCAS 3"></div>
+    <div class="form-actions">
+      <button id="btn-guardar-faena" class="btn pri" type="button">AGREGAR</button>
+      <button id="btn-cerrar-faena" class="btn sec" type="button">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL WHATSAPP ENVIAR ============ -->
+<div class="modal-ov hidden" id="modal-wa">
+  <div class="modal">
+    <h3>ENVIAR REPORT POR WHATSAPP</h3>
+    <div class="field"><label>DESTINATARIO</label><input id="wa-num" type="text" value="+56 9 5520 1534" readonly></div>
+    <div class="sub" style="margin:6px 0">Resumen del report que se enviará:</div>
+    <div id="wa-resumen" class="wa-preview"></div>
+    <div class="form-actions">
+      <button id="btn-wa-enviar" class="btn wa" type="button">ABRIR WHATSAPP Y ENVIAR</button>
+      <button id="btn-wa-cerrar" class="btn sec" type="button">CANCELAR</button>
+    </div>
+    <div id="wa-status" class="mini-msg" style="margin-top:8px"></div>
+  </div>
+</div>
+<!-- ============ MODAL DETALLE REPORTE (VER) ============ -->
+<div class="modal-ov hidden" id="modal-detalle">
+  <div class="modal" style="max-width:560px">
+    <h3 id="modal-detalle-title">DETALLE DEL REPORT</h3>
+    <div id="modal-detalle-body"></div>
+    <div class="form-actions"><button id="btn-cerrar-detalle" class="btn sec" type="button">CERRAR</button></div>
+  </div>
+</div>
+
+
+</div>
+</div>
+
+<script>
+'use strict';
+/* ================= AUTENTICACIÓN Y ROLES ================= */
+var CREDENTIALS={admin:{pass:'explo26',role:'admin',name:'Administrador'},conductor:{pass:'Explonorte',role:'conductor',name:'Conductor'}};
+var WHATSAPP_NUMBER='56955201534';
+var WHATSAPP_DISPLAY='+56 9 5520 1534';
+var SESSION_KEY='srfaena_session';
+var session=null;
+function isAdmin(){return session&&session.role==='admin';}
+var TABS_ADMIN=['personal','histsup','stats'];
+function doLogin(){var u=$('login-user').value.trim();var p=$('login-pass').value;var err=$('login-err');err.textContent='';var cred=CREDENTIALS[u];if(!cred||cred.pass!==p){err.textContent='Usuario o contraseña incorrectos.';$('login-pass').value='';$('login-pass').focus();return;}session={user:u,role:cred.role,name:cred.name};try{localStorage.setItem(SESSION_KEY,JSON.stringify(session));}catch(e){}showApp();}
+function doLogout(){session=null;try{localStorage.removeItem(SESSION_KEY);}catch(e){}$('app-shell').classList.add('hidden');$('login-screen').classList.remove('hidden');$('login-user').value='';$('login-pass').value='';$('login-err').textContent='';$('login-user').focus();}
+function restoreSession(){try{var raw=localStorage.getItem(SESSION_KEY);if(raw){var d=JSON.parse(raw);if(d&&d.user&&CREDENTIALS[d.user]&&CREDENTIALS[d.user].role===d.role){session=d;return true;}}}catch(e){}return false;}
+function showApp(){$('login-screen').classList.add('hidden');$('app-shell').classList.remove('hidden');$('chip-user').textContent='USUARIO: '+session.user;$('chip-role').textContent=session.role.toUpperCase();applyRoleVisibility();refreshAll();switchTab('reportes');}
+function applyRoleVisibility(){var admin=session.role==='admin';var tabs=document.querySelectorAll('.tab');for(var i=0;i<tabs.length;i++){var t=tabs[i];var adminOnly=t.getAttribute('data-admin')==='1';t.classList.toggle('hidden',!admin&&adminOnly);}document.querySelectorAll('.admin-only').forEach(function(el){el.classList.toggle('hidden',!admin);});}
+function canDelete(){return isAdmin();}
+/* ================= ESTADO Y PERSISTENCIA ================= */
+var LS_KEY='gestion_reportes_v2';
+function $(s){return document.getElementById(s);}
+function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toNum(v){if(v===''||v==null)return null;var n=Number(v);return Number.isFinite(n)?n:null;}
+function round2(n){return Math.round(n*100)/100;}
+function fmtNum(n){return n==null?'':String(round2(n));}
+var DEFAULT_KEYWORDS=[{word:'horómetro dañado',level:'alta'},{word:'dañado',level:'alta'},{word:'averiado',level:'alta'},{word:'fuga',level:'alta'},{word:'roto',level:'alta'},{word:'falla',level:'media'},{word:'desperfecto',level:'media'}];
+/* Datos precargados de la flota - extraidos de patentes2.xlsx (83 vehiculos) */
+var PATENTES_SEED=[
+{patente:"CYJT-34",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"3336 K",anio:"2011"},
+{patente:"CSGD-13",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"3336 K",anio:"2011"},
+{patente:"LRVR-89",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"ACTROS 4144K",anio:"2020"},
+{patente:"CYRV-81",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"3336 K",anio:"2011"},
+{patente:"BBBZ-91",equipo:"Camión Aljibe",marca:"MACK",modelo:"CT 713",anio:"2008"},
+{patente:"WR73-05",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"LK 2638",anio:"2007"},
+{patente:"WW-7055",equipo:"Camión Aljibe",marca:"FORD",modelo:"CARGO 1722 E",anio:"2007"},
+{patente:"LRVR-88",equipo:"Camión Aljibe",marca:"MERCEDES BENZ",modelo:"ACTROS 4144K",anio:"2020"},
+{patente:"CZHV-28",equipo:"Bulldozer",marca:"KOMATSU",modelo:"D155AX 6",anio:"2011"},
+{patente:"RLPH-41",equipo:"Camioneta",marca:"MAXUS",modelo:"T60 4X4 GL D20",anio:"2022"},
+{patente:"PYXJ-11",equipo:"Camioneta",marca:"MAXUS",modelo:"T60 4X4 DX",anio:"2022"},
+{patente:"ZH96-21",equipo:"Camioneta",marca:"FORD",modelo:"—",anio:"2006"},
+{patente:"FSFS-42",equipo:"Camioneta",marca:"TOYOTA",modelo:"HILUX D CAB 4X4 2.5",anio:"2013"},
+{patente:"KZPL-73",equipo:"Camioneta",marca:"TOYOTA",modelo:"HI LUX 2.4",anio:"2019"},
+{patente:"VKPY-91",equipo:"Camioneta",marca:"MAXUS",modelo:"T60 4X4 GL 6MT E6 4AB",anio:"2026"},
+{patente:"KTBL-54",equipo:"Camioneta",marca:"MERCEDES BENZ",modelo:"X 250D",anio:"2019"},
+{patente:"JPYR-10",equipo:"Camioneta",marca:"FORD",modelo:"RANGER XLT 4X4 3.2",anio:"2017"},
+{patente:"VKPY-89",equipo:"Camioneta",marca:"MAXUS",modelo:"T60 4X4 GL 6MT E6 4AB",anio:"2026"},
+{patente:"VKPY-90",equipo:"Camioneta",marca:"MAXUS",modelo:"T60 4X4 GL 6MT E6 4AB",anio:"2026"},
+{patente:"VJTL-25",equipo:"Camioneta",marca:"MAZDA",modelo:"BT-50 CORE 4X4 6MT IPM",anio:"2026"},
+{patente:"FCRW-92",equipo:"Camioneta",marca:"NISSAN",modelo:"TERRANO DXS D CAB 2.5",anio:"2013"},
+{patente:"TR-7337",equipo:"Camion Plano",marca:"MERCEDES BENZ",modelo:"L 1620 51",anio:"2000"},
+{patente:"CBXX-70",equipo:"Camion Plano",marca:"FREIGHTLINER",modelo:"M2 106",anio:"2010"},
+{patente:"WA-8513",equipo:"Camion Plano",marca:"FORD",modelo:"CARGO 1722",anio:"2006"},
+{patente:"CTZH-10",equipo:"Camion Plano",marca:"HINO",modelo:"XZU",anio:"2011"},
+{patente:"BCF-311",equipo:"Carro de Arrastre",marca:"—",modelo:"—",anio:"2000"},
+{patente:"PFSJ-24",equipo:"Cargador Frontal",marca:"SANY",modelo:"SYL956H5",anio:"2021"},
+{patente:"TVFD-65",equipo:"Cargador Frontal",marca:"HYUNDAI",modelo:"HL970A",anio:"2025"},
+{patente:"TBCG-65",equipo:"Cargador Frontal",marca:"SANY",modelo:"SW978K1",anio:"2024"},
+{patente:"TVFD-66",equipo:"Excavadora",marca:"HYUNDAI",modelo:"HX350AL",anio:"2025"},
+{patente:"KVWW-96",equipo:"Excavadora",marca:"HYUNDAI",modelo:"ROBEX 330LC 9S",anio:"2019"},
+{patente:"SGTZ-76",equipo:"Excavadora",marca:"SANY",modelo:"SY245H",anio:"2023"},
+{patente:"DSSP-91",equipo:"Excavadora",marca:"HYUNDAI",modelo:"ROBEX 210 LC 7",anio:"2012"},
+{patente:"DSSP-92",equipo:"Excavadora",marca:"HYUNDAI",modelo:"ROBEX 210 LC 7",anio:"2012"},
+{patente:"DVDK-73",equipo:"Excavadora",marca:"HYUNDAI",modelo:"ROBEX 320LC 7",anio:"2012"},
+{patente:"GFJG-95",equipo:"Excavadora",marca:"HYUNDAI",modelo:"ROBEX 520LC 9S",anio:"2014"},
+{patente:"DLWL-90",equipo:"Furgon",marca:"MERCEDES BENZ",modelo:"VITO 113 CDI",anio:"2012"},
+{patente:"PCDT-77",equipo:"Furgon",marca:"MERCEDES BENZ",modelo:"MINIBUS SPRINTER 515 CDI",anio:"2020"},
+{patente:"LVTC-82",equipo:"Furgon",marca:"MERCEDES BENZ",modelo:"STATION WAGON VITO TOURER 114 CDI",anio:"2020"},
+{patente:"NN",equipo:"Grua Horquilla",marca:"AUSA",modelo:"C250/350",anio:"2000"},
+{patente:"NN",equipo:"Grua Horquilla",marca:"MANITOU",modelo:"4X4",anio:"2000"},
+{patente:"NN",equipo:"Mini Cargador",marca:"TCM",modelo:"TCM15",anio:"2000"},
+{patente:"FJGF-65",equipo:"Grua Horquilla",marca:"LINDE",modelo:"H150D 600",anio:"2012"},
+{patente:"27531",equipo:"Incadora",marca:"ORTECO",modelo:"BTP 800 SMART",anio:"2000"},
+{patente:"FBTY-41",equipo:"Mini Cargador",marca:"JHON DEERE",modelo:"320D",anio:"2013"},
+{patente:"KVWS-54",equipo:"Motoniveladora",marca:"JHON DEERE",modelo:"672G",anio:"2019"},
+{patente:"PFSR-45",equipo:"Motoniveladora",marca:"SANY",modelo:"SMG200",anio:"2021"},
+{patente:"Y 00 9376 CY",equipo:"Perforadora",marca:"ATLAS COPCO",modelo:"282S",anio:"2016"},
+{patente:"NN",equipo:"Perforadora",marca:"WAGON DRILL",modelo:"—",anio:"2000"},
+{patente:"NN",equipo:"Perforadora",marca:"SANDVIK",modelo:"—",anio:"2000"},
+{patente:"HCR 900-D 1211011",equipo:"Perforadora",marca:"FURUKAWA",modelo:"HCR 900-D",anio:"2002"},
+{patente:"HCR C180R",equipo:"Perforadora",marca:"FURUKAWA",modelo:"—",anio:"1993"},
+{patente:"DCR20 3211030",equipo:"Perforadora",marca:"FURUKAWA",modelo:"DCR20",anio:"2010"},
+{patente:"BYXD-23",equipo:"Camión Petrolero",marca:"MITSUBISHI",modelo:"CANTER",anio:"2009"},
+{patente:"PTRB-46",equipo:"Camión Petrolero",marca:"MITSUBISHI-FUSO",modelo:"FUSO 1017 EURO V",anio:"2021"},
+{patente:"Planta1",equipo:"Planta Seleccionadora",marca:"MOBISCREEN MS953 EVO",modelo:"KLEEMANN",anio:"2019"},
+{patente:"Planta2",equipo:"Planta Seleccionadora",marca:"MOBISCREEN MS953 EVO",modelo:"KLEEMANN",anio:"2020"},
+{patente:"Planta3",equipo:"Planta Seleccionadora",marca:"MOBISCREEN MS953 EVO",modelo:"KLEMANN",anio:"2023"},
+{patente:"LDWP-92",equipo:"Retroexcavadora",marca:"JHON DEERE",modelo:"310 L",anio:"2019"},
+{patente:"KVJW-15",equipo:"Retroexcavadora",marca:"JHON DEERE",modelo:"310L",anio:"2019"},
+{patente:"PLCZ-11",equipo:"Rodillo",marca:"SANY",modelo:"SSR120C10",anio:"2021"},
+{patente:"FBTV-10",equipo:"Rodillo",marca:"HAMM",modelo:"3414",anio:"2013"},
+{patente:"CLLZ-87",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"3336 K",anio:"2011"},
+{patente:"TDXR-12",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2025"},
+{patente:"TDXR-11",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2025"},
+{patente:"VRLW-49",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2026"},
+{patente:"FBTX-47",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"4144K",anio:"2013"},
+{patente:"TDXR-13",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2025"},
+{patente:"GSKL-54",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"—",anio:"2015"},
+{patente:"JJYH-83",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"ACTROS 4144K",anio:"2017"},
+{patente:"BXCK-72",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AXOR 4140K",anio:"2009"},
+{patente:"FBTS-90",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"4144K",anio:"2013"},
+{patente:"PTGF-91",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2021"},
+{patente:"RBKY-18",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2022"},
+{patente:"VRLW-52",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4848 K",anio:"2026"},
+{patente:"PTGF-95",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"AROCS 4845 K",anio:"2021"},
+{patente:"JJYH-82",equipo:"Camión Tolva",marca:"MERCEDES BENZ",modelo:"ACTROS 4144K",anio:"2017"},
+{patente:"CLWT-84",equipo:"Tracto Camión",marca:"FREIGHTLINER",modelo:"CL 120",anio:"2010"},
+{patente:"DRHY-81",equipo:"Tracto Camión",marca:"FREIGHTLINER",modelo:"CL 120",anio:"2012"},
+{patente:"CSYH-21",equipo:"Tracto Camión",marca:"FREIGHTLINER",modelo:"M2 112",anio:"2011"},
+{patente:"GTKL -20",equipo:"Tracto Camión",marca:"MERCEDES BENZ",modelo:"3344 S",anio:"2015"},
+{patente:"CBYC-23",equipo:"Tracto Camión",marca:"WESTER STAR",modelo:"WS 4900 SA",anio:"2010"},
+{patente:"DLPS-70",equipo:"Tracto Camión",marca:"FREIGHTLINER",modelo:"CL 120",anio:"2012"}
+];
+var state={faenas:['ROCAS 3'],personnel:[],reports:[],m3Extras:[],keywords:DEFAULT_KEYWORDS.slice(),vehiculos:[],config:{excelUploadUrl:'',excelUploadToken:''}};
+var editingId=null,editPersonaId=null,hsDetailId=null,activeTab='reportes',stPeriod='total',lastSavedReportId=null;
+function loadState(){try{var raw=localStorage.getItem(LS_KEY);var loaded=false;if(raw){var d=JSON.parse(raw);if(d&&typeof d==='object'){state.faenas=Array.isArray(d.faenas)&&d.faenas.length?d.faenas:state.faenas;state.personnel=Array.isArray(d.personnel)?d.personnel:(Array.isArray(d.personal)?d.personal:[]);state.reports=Array.isArray(d.reports)?d.reports:(Array.isArray(d.reportes)?d.reportes:[]);state.m3Extras=Array.isArray(d.m3Extras)?d.m3Extras:[];state.keywords=Array.isArray(d.keywords)?d.keywords:DEFAULT_KEYWORDS.slice();state.vehiculos=Array.isArray(d.vehiculos)?d.vehiculos:[];state.config=(d.config&&typeof d.config==='object')?d.config:{};if(typeof state.config.excelUploadUrl!=='string')state.config.excelUploadUrl='';if(typeof state.config.excelUploadToken!=='string')state.config.excelUploadToken='';loaded=true;}}}catch(e){console.warn('No se pudo cargar el estado',e);}if(state.vehiculos.length===0&&typeof PATENTES_SEED!=='undefined'&&PATENTES_SEED&&PATENTES_SEED.length){state.vehiculos=PATENTES_SEED.map(function(v){return{id:uid(),patente:v.patente,equipo:v.equipo||'',marca:v.marca||'',modelo:v.modelo||'',anio:v.anio||''};});}}
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){console.warn('No se pudo guardar',e);}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+/* ================= UTILIDADES FECHA / TIEMPO ================= */
+function todayISO(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function d2iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtFecha(iso){if(!iso)return'';var p=String(iso).split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:iso;}
+function toMin(hhmm){if(!hhmm||!/^\d{1,2}:\d{2}$/.test(String(hhmm).trim()))return null;var p=String(hhmm).trim().split(':');var h=+p[0],m=+p[1];if(m>59)return null;return h*60+m;}
+function minToHHMM(t){if(t==null||!Number.isFinite(t))return'';var h=Math.floor(t/60),m=Math.round(t%60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');}
+function diffMin(a,b){var x=toMin(a),y=toMin(b);if(x==null||y==null)return null;var d=y-x;if(d<0)d+=1440;return d;}
+function reportMinutes(r){var t=toMin(r.totalHoras);if(t!=null)return t;var d=diffMin(r.horaInicio,r.horaFin);return d==null?0:d;}
+function norm(n){return String(n||'').trim().toUpperCase();}
+function weekKey(iso){if(!iso)return'';var d=new Date(iso+'T12:00:00');var dow=(d.getDay()+6)%7;var mon=new Date(d);mon.setDate(d.getDate()-dow);return d2iso(mon);}
+function monthKey(iso){if(!iso)return'';return String(iso).slice(0,7);}
+function dayKey(iso){return iso||'';}
+/* ================= PESTAÑAS ================= */
+function switchTab(t){if(!session)return;var admin=isAdmin();var adminTabs=['personal','histsup','stats'];if(!admin&&adminTabs.indexOf(t)>=0)t='reportes';activeTab=t;var tabs=document.querySelectorAll('.tab');for(var i=0;i<tabs.length;i++){if(tabs[i].classList.contains('hidden'))continue;tabs[i].classList.toggle('active',tabs[i].getAttribute('data-tab')===t);}var views=document.querySelectorAll('.view');for(var j=0;j<views.length;j++)views[j].classList.toggle('active',views[j].id==='view-'+t);if(t==='stats')renderStats();if(t==='m3')renderM3();if(t==='histop')renderHistOp();if(t==='histsup')renderHistSup();if(t==='personal')renderPersonal();if(t==='respaldo'){renderExportInfo();bdStats();}window.scrollTo({top:0,behavior:'smooth'});}
+/* ================= FAENAS ================= */
+function faenaOptions(sel,withAll,allLabel){if(!sel)return;var cur=sel.value;var h=withAll?'<option value="">'+(allLabel||'TODAS LAS FAENAS')+'</option>':'<option value="">— SELECCIONE —</option>';for(var i=0;i<state.faenas.length;i++){h+='<option value="'+esc(state.faenas[i])+'">'+esc(state.faenas[i])+'</option>';}sel.innerHTML=h;if(cur&&state.faenas.indexOf(cur)>=0){sel.value=cur;}else{sel.value=withAll?'':'';}}
+function renderFaenaSelects(){faenaOptions($('f-faena'),false);faenaOptions($('ho-faena'),true);faenaOptions($('hs-faena'),true);faenaOptions($('st-faena'),true);faenaOptions($('m3-faena'),true);faenaOptions($('m3x-faena'),true,'FAENA GENERAL (OPCIONAL)');faenaOptions($('ex-faena'),true);}
+function openFaenaModal(){$('modal-faena').classList.remove('hidden');$('inp-nueva-faena').value='';setTimeout(function(){$('inp-nueva-faena').focus();},60);}
+function closeFaenaModal(){$('modal-faena').classList.add('hidden');}
+function guardarNuevaFaena(){var n=norm($('inp-nueva-faena').value);if(!n){$('inp-nueva-faena').focus();return;}if(state.faenas.indexOf(n)<0){state.faenas.push(n);state.faenas.sort();saveState();renderFaenaSelects();}$('f-faena').value=n;closeFaenaModal();}
+/* ================= OPERARIOS / EQUIPOS ================= */
+function allOperarios(){var set=new Map();state.personnel.forEach(function(p){var k=norm(p.nombre);if(k&&!set.has(k))set.set(k,String(p.nombre).trim());});state.reports.forEach(function(r){var n=String(r.operario||'').trim();if(n&&!set.has(norm(n)))set.set(norm(n),n);});state.m3Extras.forEach(function(e){var n=String(e.nombre||'').trim();if(n&&!set.has(norm(n)))set.set(norm(n),n);});return Array.from(set.values());}
+function allEquipos(){var set=new Map();state.reports.forEach(function(r){var e=String(r.equipo||'').trim();if(e&&!set.has(norm(e)))set.set(norm(e),e);});return Array.from(set.values());}
+function renderOperarioEquipoSelects(){var names=allOperarios();var fill=function(selId,allLabel,curKeep){var sel=$(selId);if(!sel)return;var cur=sel.value;var h='<option value="">'+allLabel+'</option>';for(var i=0;i<names.length;i++)h+='<option value="'+esc(names[i])+'">'+esc(names[i])+'</option>';sel.innerHTML=h;if(cur&&names.indexOf(cur)>=0)sel.value=cur;};fill('ho-operario','TODOS LOS OPERARIOS');fill('st-operario','TODOS LOS OPERARIOS');fill('ex-operario','TODOS LOS OPERARIOS');var pcur=$('m3x-operario').value;var h2='<option value="">— SELECCIONE —</option>';state.personnel.forEach(function(p){h2+='<option value="'+esc(p.nombre)+'">'+esc(p.nombre)+'</option>';});$('m3x-operario').innerHTML=h2;if(pcur)try{$('m3x-operario').value=pcur;}catch(e){}var dl='';names.forEach(function(n){dl+='<option value="'+esc(n)+'"></option>';});$('dl-operarios').innerHTML=dl;var equipos=allEquipos();var ecur=$('st-equipo').value;var he='<option value="">TODOS LOS EQUIPOS</option>';equipos.forEach(function(e){he+='<option value="'+esc(e)+'">'+esc(e)+'</option>';});$('st-equipo').innerHTML=he;if(ecur&&equipos.indexOf(ecur)>=0)$('st-equipo').value=ecur;}
+/* ================= FORMULARIO REPORTES ================= */
+function updateTotalHoras(){var d=diffMin($('f-hini').value,$('f-hfin').value);$('f-thoras').value=d==null?'':minToHHMM(d);}
+function updateTotalHorometro(){var a=toNum($('f-hoini').value),b=toNum($('f-hofin').value);$('f-thoro').value=(a!=null&&b!=null)?fmtNum(b-a):'';}
+function suggestNReport(){if($('f-nreport').value)return;var f=$('f-faena').value;if(!f)return;var nums=state.reports.filter(function(r){return r.faena===f;}).map(function(r){return parseInt(r.nReport,10);}).filter(function(n){return Number.isFinite(n);});if(nums.length)$('f-nreport').value=String(Math.max.apply(null,nums)+1);checkNReportDuplicate();}
+function isDuplicateNReport(nReport,faena,excludeId){var n=norm(nReport);if(!n)return false;for(var i=0;i<state.reports.length;i++){var r=state.reports[i];if(excludeId&&r.id===excludeId)continue;if(faena&&r.faena!==faena)continue;if(norm(r.nReport)===n)return true;}return false;}
+function checkNReportDuplicate(){var inp=$('f-nreport');var msg=$('f-nreport-msg');if(!inp||!msg)return;var faena=$('f-faena').value;var val=inp.value.trim();if(!val){msg.textContent='';msg.className='mini-msg';inp.style.borderColor='';return;}if(isDuplicateNReport(val,faena,editingId)){msg.textContent='⚠ El N° de report ya existe'+(faena?' en la faena '+faena:'')+'. Use un número diferente.';msg.className='mini-msg bad';inp.style.borderColor='var(--bad)';inp.focus();}else{msg.textContent='✓ N° de report disponible.';msg.className='mini-msg ok';inp.style.borderColor='';}}
+function autofillOperario(){var v=$('f-operario').value.trim();if(!v)return;var p=null;for(var i=0;i<state.personnel.length;i++){if(norm(state.personnel[i].nombre)===norm(v)){p=state.personnel[i];break;}}if(p){if(!$('f-rut').value)$('f-rut').value=p.rut||'';if(!$('f-patente').value){$('f-patente').value=p.patente||'';onPatenteInput();}}}
+/* ================= PETRÓLEO ================= */
+function cargaInputsHTML(vals){vals=vals||[null];var h='';for(var i=0;i<vals.length;i++){h+='<div class="carga-item"><label>CARGA '+(i+1)+' (LITROS)</label><input type="number" min="0" step="0.1" class="p-litro" data-i="'+i+'" value="'+(vals[i]==null?'':vals[i])+'" placeholder="0"></div>';}return h;}
+function petCargasVals(){var els=document.querySelectorAll('#p-cargas-list .p-litro');var out=[];for(var i=0;i<els.length;i++)out.push(toNum(els[i].value));return out;}
+function updateLitros(){var vals=petCargasVals();var t=0;for(var i=0;i<vals.length;i++)t+=(vals[i]||0);$('p-total-litros').textContent=fmtNum(t);}
+function petShowSI(vals){$('p-si').checked=true;$('p-no').checked=false;$('p-cargas').classList.remove('hidden');$('p-cargas-list').innerHTML=cargaInputsHTML(vals&&vals.length?vals:[null]);$('p-add-carga').classList.toggle('hidden',(vals?vals.length:1)>=2);updateLitros();}
+function petReset(){$('p-si').checked=false;$('p-no').checked=false;$('p-cargas').classList.add('hidden');$('p-cargas-list').innerHTML='';$('p-add-carga').classList.remove('hidden');$('p-total-litros').textContent='0';}
+/* ================= GUARDAR / EDITAR REPORT ================= */
+function formMsg(txt,ok){var m=$('form-msg');m.className='form-msg '+(ok?'ok':'bad');m.textContent=txt;if(ok)setTimeout(function(){if(m.classList.contains('ok'))m.className='form-msg';},4000);}
+function collectReport(){var d=diffMin($('f-hini').value,$('f-hfin').value);var hi=toNum($('f-hoini').value),hf=toNum($('f-hofin').value);var litros=petCargasVals();var l1=litros.length>0?(litros[0]||0):0;var l2=litros.length>1?(litros[1]||0):null;var tl=0;for(var i=0;i<litros.length;i++)tl+=(litros[i]||0);return{faena:$('f-faena').value,nReport:$('f-nreport').value.trim(),fecha:$('f-fecha').value,supervisor:$('f-supervisor').value.trim(),operario:$('f-operario').value.trim(),rut:$('f-rut').value.trim(),horaInicio:$('f-hini').value,horaFin:$('f-hfin').value,totalHoras:d!=null?minToHHMM(d):'',patente:$('f-patente').value.trim().toUpperCase(),equipo:$('f-equipo').value.trim(),vehMarca:$('f-marca').value.trim(),vehModelo:$('f-modelo').value.trim(),vehAnio:$('f-anio').value.trim(),horometroInicial:hi,horometroFinal:hf,totalHorometro:(hi!=null&&hf!=null)?round2(hf-hi):null,kilometros:toNum($('f-km').value),petroleo:$('p-si').checked?'SI':($('p-no').checked?'NO':''),litros1:l1,litros2:l2,totalLitros:round2(tl),m3:toNum($('f-m3').value)==null?0:round2(toNum($('f-m3').value)),observaciones:$('f-obs').value.trim()};}
+function saveReport(){var r=collectReport();if(!r.faena){formMsg('Seleccione la FAENA del report.',false);$('f-faena').focus();return;}if(!r.fecha){formMsg('Ingrese la FECHA del report.',false);$('f-fecha').focus();return;}if(!r.operario){formMsg('Ingrese el nombre del OPERARIO.',false);$('f-operario').focus();return;}if(r.nReport&&isDuplicateNReport(r.nReport,r.faena,editingId)){formMsg('El N° de report '+r.nReport+' ya existe'+(r.faena?' en la faena '+r.faena:'')+'. No se permiten números duplicados.',false);$('f-nreport').focus();checkNReportDuplicate();return;}if(r.horometroInicial!=null&&r.horometroFinal!=null&&r.totalHorometro<0){formMsg('Atención: el horómetro final es menor que el inicial, revise los valores.',false);return;}var wasEdit=!!editingId;var savedId=null;if(wasEdit){var idx=-1;for(var i=0;i<state.reports.length;i++){if(state.reports[i].id===editingId){idx=i;break;}}if(idx>=0){var old=state.reports[idx];state.reports[idx]=Object.assign({},old,r,{id:old.id,createdAt:old.createdAt,observacionesSupervisor:old.observacionesSupervisor||''});savedId=old.id;}formMsg('Report actualizado correctamente.',true);}else{var nr=Object.assign({},r,{id:uid(),createdAt:Date.now(),observacionesSupervisor:''});state.reports.push(nr);savedId=nr.id;formMsg('Report guardado correctamente.',true);}saveState();lastSavedReportId=savedId;clearEditMode();resetFormKeepDate();refreshAll();$('f-fecha').value=todayISO();showPostSave(savedId);}
+function clearEditMode(){editingId=null;$('edit-banner').classList.add('hidden');$('btn-guardar-report').textContent='GUARDAR REPORT';$('btn-cancelar-edicion').classList.add('hidden');}
+function resetFormKeepDate(){var f=$('f-fecha').value;var fa=$('f-faena').value;['f-nreport','f-supervisor','f-operario','f-rut','f-hini','f-hfin','f-thoras','f-patente','f-equipo','f-marca','f-modelo','f-anio','f-hoini','f-hofin','f-thoro','f-km','f-m3','f-obs'].forEach(function(i){$(i).value='';});petReset();$('f-fecha').value=f||todayISO();$('f-faena').value=fa;patenteSyncedId=null;clearEditMode();$('form-msg').className='form-msg';hidePostSave();checkNReportDuplicate();}
+function startEdit(id){var r=null;for(var i=0;i<state.reports.length;i++){if(state.reports[i].id===id){r=state.reports[i];break;}}if(!r)return;editingId=id;$('f-faena').value=state.faenas.indexOf(r.faena)>=0?r.faena:'';$('f-nreport').value=r.nReport||'';$('f-fecha').value=r.fecha||'';$('f-supervisor').value=r.supervisor||'';$('f-operario').value=r.operario||'';$('f-rut').value=r.rut||'';$('f-hini').value=r.horaInicio||'';$('f-hfin').value=r.horaFin||'';updateTotalHoras();$('f-patente').value=r.patente||'';$('f-equipo').value=r.equipo||'';$('f-marca').value=r.vehMarca||'';$('f-modelo').value=r.vehModelo||'';$('f-anio').value=r.vehAnio||'';var _ev=findVehiculo(r.patente);patenteSyncedId=_ev?_ev.id:null;$('f-hoini').value=r.horometroInicial==null?'':r.horometroInicial;$('f-hofin').value=r.horometroFinal==null?'':r.horometroFinal;updateTotalHorometro();$('f-km').value=r.kilometros==null?'':r.kilometros;if(r.petroleo==='SI'){var vals=[r.litros1!=null?r.litros1:null,r.litros2!=null?r.litros2:null].filter(function(v,i){return i===0||v!=null;});petShowSI(vals);}else if(r.petroleo==='NO'){petReset();$('p-no').checked=true;}else{petReset();}$('f-m3').value=r.m3?String(r.m3):'';$('f-obs').value=r.observaciones||'';$('edit-banner').textContent='EDITANDO REPORT '+(r.nReport?('N° '+r.nReport)+' — ':'')+r.faena+' ('+fmtFecha(r.fecha)+')';$('edit-banner').classList.remove('hidden');$('btn-guardar-report').textContent='GUARDAR CAMBIOS';$('btn-cancelar-edicion').classList.remove('hidden');hidePostSave();formMsg('Modificando el report. Presione GUARDAR CAMBIOS para conservar los cambios.',true);switchTab('reportes');renderUltimos();renderHistOp();renderHistSup();checkNReportDuplicate();window.scrollTo({top:0,behavior:'smooth'});}
+function deleteReport(id){if(!canDelete()){alert('Solo el administrador puede eliminar reportes.');return;}var r=null;for(var i=0;i<state.reports.length;i++){if(state.reports[i].id===id){r=state.reports[i];break;}}if(!r)return;if(!confirm('¿Eliminar el report '+(r.nReport?('N° '+r.nReport):'')+' de la faena '+r.faena+' ('+fmtFecha(r.fecha)+')?'))return;state.reports=state.reports.filter(function(x){return x.id!==id;});saveState();if(editingId===id)clearEditMode();if(hsDetailId===id){hsDetailId=null;$('hs-detalle-card').classList.add('hidden');}refreshAll();}
+/* ================= TARJETAS DE REPORT ================= */
+function repItem(k,v){return '<div class="rep-item"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div></div>';}
+function reportHasAlert(r){if(!r.observaciones)return null;var obs=String(r.observaciones).toLowerCase();var hit=null;var lvlOrder={alta:3,media:2,baja:1};state.keywords.forEach(function(kw){if(kw.word&&obs.indexOf(String(kw.word).toLowerCase())>=0){var cur=kw.level||'media';if(!hit||lvlOrder[cur]>lvlOrder[hit.level])hit={word:kw.word,level:cur};}});return hit;}
+function repCardHTML(r,opts){opts=opts||{};var isEdit=editingId===r.id;var acts=[];if(opts.detail)acts.push('<button class="btn sm pri" data-act="detalle" data-id="'+r.id+'" type="button">VER DETALLE</button>');if(opts.quick!==false){acts.push('<button class="btn sm acc" data-act="editar" data-id="'+r.id+'" type="button">MODIFICAR</button>');acts.push('<button class="btn sm ok'+(isEdit?'':' hidden')+'" data-act="guardar" data-id="'+r.id+'" type="button">GUARDAR</button>');}acts.push('<button class="btn sm excel" data-act="excel" data-id="'+r.id+'" type="button">EXCEL</button>');if(!opts.detail)acts.push('<button class="btn sm pri" data-act="ver" data-id="'+r.id+'" type="button">VER</button>');if(isAdmin())acts.push('<button class="btn sm sec" data-act="imp" data-id="'+r.id+'" type="button">IMPORTAR</button>');acts.push('<button class="btn sm wa" data-act="wa" data-id="'+r.id+'" type="button">WHATSAPP</button>');if(canDelete())acts.push('<button class="btn sm bad" data-act="eliminar" data-id="'+r.id+'" type="button">ELIMINAR</button>');var obsBadge=r.observacionesSupervisor?' <span class="obs-badge">OBS. SUP.</span>':'';var alertHit=reportHasAlert(r);var alertBadge=alertHit?' <span class="obs-badge" style="background:'+(alertHit.level==='alta'?'#fde8e8':alertHit.level==='media'?'#fff3e0':'#fff9e6')+';border-color:'+(alertHit.level==='alta'?'#f5b8b8':alertHit.level==='media'?'#f5d99c':'#f5e89c')+';color:'+(alertHit.level==='alta'?'#991b1b':alertHit.level==='media'?'#92400e':'#854d0e')+'">⚠ '+esc(alertHit.word.toUpperCase())+'</span>':'';var alertCls=alertHit?' alert-on':'';return '<div class="rep-card'+(isEdit?' editing':'')+alertCls+'" data-rid="'+r.id+'"><div class="rep-top"><div class="rep-title">REPORT '+(r.nReport?('N° '+esc(r.nReport)):'')+' — '+esc(r.faena)+obsBadge+alertBadge+'</div><div class="rep-fechas">'+esc(fmtFecha(r.fecha))+(r.supervisor?' · SUP: '+esc(r.supervisor):'')+'</div></div><div class="rep-grid">'+repItem('OPERARIO',r.operario||'—')+repItem('HORAS',r.totalHoras||'—')+repItem('HORÓMETRO',r.totalHorometro!=null?fmtNum(r.totalHorometro):'—')+repItem('KM',r.kilometros!=null?fmtNum(r.kilometros):'—')+repItem('M3',r.m3?fmtNum(r.m3):'—')+repItem('PETRÓLEO',r.petroleo==='SI'?(fmtNum(r.totalLitros||0)+' L'):r.petroleo||'—')+repItem('EQUIPO',r.equipo||'—')+repItem('PATENTE',r.patente||'—')+'</div><div class="rep-actions">'+acts.join('')+'</div></div>';}
+function sortReportsDesc(arr){return arr.slice().sort(function(a,b){return String(b.fecha||'').localeCompare(String(a.fecha||''))||(b.createdAt||0)-(a.createdAt||0);});}
+function renderUltimos(){var list=$('lista-ultimos');var reps=sortReportsDesc(state.reports).slice(0,30);$('count-ultimos').textContent=state.reports.length+(state.reports.length===1?' REGISTRO':' REGISTROS');if(!reps.length){list.innerHTML='<div class="empty">Aún no hay reportes guardados. Complete el formulario superior y presione GUARDAR REPORT.</div>';return;}var h='';reps.forEach(function(r){h+=repCardHTML(r,{});});list.innerHTML=h;}
+/* ================= POST-SAVE PANEL & WHATSAPP ================= */
+function showPostSave(id){var r=null;for(var i=0;i<state.reports.length;i++){if(state.reports[i].id===id){r=state.reports[i];break;}}if(!r){hidePostSave();return;}var ps=$('post-save');ps.classList.add('show');$('ps-sub').textContent='Report '+(r.nReport?('N° '+r.nReport):'')+' · '+r.faena+' · '+fmtFecha(r.fecha)+' — guardado en el dispositivo. Descargue el Excel y/o envíelo por WhatsApp a '+WHATSAPP_DISPLAY+'.';ps.scrollIntoView({behavior:'smooth',block:'center'});}
+function hidePostSave(){$('post-save').classList.remove('show');$('wa-preview').classList.add('hidden');}
+function findReport(id){for(var i=0;i<state.reports.length;i++){if(state.reports[i].id===id)return state.reports[i];}return null;}
+function buildReportSummary(r){var L=[];L.push('*REPORTE DE FAENA*');L.push(r.nReport?('N° Report: '+r.nReport):'N° Report: (sin número)');L.push('Faena: '+(r.faena||'—'));L.push('Fecha: '+fmtFecha(r.fecha));if(r.supervisor)L.push('Supervisor: '+r.supervisor);L.push('Operario: '+(r.operario||'—'));if(r.rut)L.push('RUT: '+r.rut);L.push('Equipo: '+(r.equipo||'—'));if(r.patente)L.push('Patente: '+r.patente);if(r.horaInicio||r.horaFin)L.push('Horario: '+(r.horaInicio||'—')+' a '+(r.horaFin||'—'));if(r.totalHoras)L.push('Total horas: '+r.totalHoras);if(r.horometroInicial!=null||r.horometroFinal!=null){L.push('Horómetro: '+(r.horometroInicial!=null?fmtNum(r.horometroInicial):'—')+' → '+(r.horometroFinal!=null?fmtNum(r.horometroFinal):'—')+(r.totalHorometro!=null?(' (Δ '+fmtNum(r.totalHorometro)+')'):''));}if(r.kilometros!=null)L.push('Kilómetros: '+fmtNum(r.kilometros));if(r.petroleo==='SI'){L.push('Petróleo: SI ('+fmtNum(r.totalLitros||0)+' L)');}else if(r.petroleo==='NO'){L.push('Petróleo: NO');}if(r.m3)L.push('M3: '+fmtNum(r.m3));if(r.observaciones)L.push('Observaciones: '+r.observaciones);L.push('');L.push('_Generado por Sistema de Reportes de Faena_');return L.join('\n');}
+/* ================= VEHÍCULOS / FLOTA ================= */
+function findVehiculo(pat){var p=norm(pat);if(!p)return null;for(var i=0;i<state.vehiculos.length;i++){if(norm(state.vehiculos[i].patente)===p)return state.vehiculos[i];}return null;}
+function normPat(s){return String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+var patenteSelIdx=-1;
+var patenteSyncedId=null;
+function filterVehiculos(q){var arr=state.vehiculos.slice();if(!q)return arr.slice(0,15);var scored=arr.map(function(v){var np=normPat(v.patente);var hay=np+' '+normPat(v.marca)+' '+normPat(v.modelo)+' '+normPat(v.anio)+' '+normPat(v.equipo);var sc=np.indexOf(q)===0?0:(np.indexOf(q)>=0?1:(hay.indexOf(q)>=0?2:99));return {v:v,np:np,sc:sc};});var res=scored.filter(function(o){return o.sc<99;});res.sort(function(a,b){return a.sc-b.sc||a.np.localeCompare(b.np);});return res.map(function(o){return o.v;}).slice(0,30);}
+function showPatenteSuggestions(){var box=$('patente-suggest');if(!box)return;var q=normPat($('f-patente').value);var list=filterVehiculos(q);patenteSelIdx=-1;if(!list.length){box.innerHTML='<div class="suggest-empty">Sin coincidencias. Si es una patente nueva, complete los datos manualmente abajo.</div>';box.classList.remove('hidden');return;}var h='';list.forEach(function(v,i){h+='<div class="suggest-item" data-vid="'+v.id+'"><b>'+esc(v.patente)+'</b> <small>'+esc(v.marca||'')+(v.modelo?(' '+v.modelo):'')+(v.anio?(' · '+v.anio):'')+(v.equipo?(' · '+v.equipo):'')+'</small></div>';});box.innerHTML=h;box.classList.remove('hidden');var items=box.querySelectorAll('.suggest-item');for(var i=0;i<items.length;i++){(function(it){it.addEventListener('mousedown',function(e){e.preventDefault();var vid=it.getAttribute('data-vid');var vv=null;for(var j=0;j<state.vehiculos.length;j++){if(state.vehiculos[j].id===vid){vv=state.vehiculos[j];break;}}if(vv)selectPatente(vv);});})(items[i]);}}
+function hidePatenteSuggestions(){var box=$('patente-suggest');if(box)box.classList.add('hidden');patenteSelIdx=-1;}
+function selectPatente(v){$('f-patente').value=v.patente||'';$('f-equipo').value=v.equipo||'';$('f-marca').value=v.marca||'';$('f-modelo').value=v.modelo||'';$('f-anio').value=v.anio||'';patenteSyncedId=v.id;var info=$('veh-info');if(info){info.textContent='✓ Vehículo en la flota: '+(v.marca||'')+(v.modelo?(' '+v.modelo):'')+(v.anio?(' · '+v.anio):'');info.className='mini-msg ok';}hidePatenteSuggestions();}
+function onPatenteKeydown(e){var box=$('patente-suggest');if(!box||box.classList.contains('hidden')){if(e.key==='ArrowDown'){showPatenteSuggestions();e.preventDefault();}return;}var items=box.querySelectorAll('.suggest-item');if(e.key==='ArrowDown'){e.preventDefault();if(patenteSelIdx<0)patenteSelIdx=0;else patenteSelIdx=Math.min(patenteSelIdx+1,items.length-1);updatePatenteActive(items);}else if(e.key==='ArrowUp'){e.preventDefault();patenteSelIdx=Math.max(patenteSelIdx-1,0);updatePatenteActive(items);}else if(e.key==='Enter'){e.preventDefault();if(patenteSelIdx>=0&&items[patenteSelIdx]){var vid=items[patenteSelIdx].getAttribute('data-vid');var vv=null;for(var j=0;j<state.vehiculos.length;j++){if(state.vehiculos[j].id===vid){vv=state.vehiculos[j];break;}}if(vv)selectPatente(vv);}}else if(e.key==='Escape'){e.preventDefault();hidePatenteSuggestions();}}
+function updatePatenteActive(items){for(var i=0;i<items.length;i++){items[i].classList.toggle('active',i===patenteSelIdx);}if(patenteSelIdx>=0&&items[patenteSelIdx])items[patenteSelIdx].scrollIntoView({block:'nearest'});}
+function onPatenteBlur(){setTimeout(hidePatenteSuggestions,180);}
+function onPatenteInput(){var pat=$('f-patente').value.trim();showPatenteSuggestions();var v=findVehiculo(pat);var info=$('veh-info');if(!info)return;if(v){$('f-equipo').value=v.equipo||'';$('f-marca').value=v.marca||'';$('f-modelo').value=v.modelo||'';$('f-anio').value=v.anio||'';patenteSyncedId=v.id;info.textContent='✓ Vehículo en la flota: '+(v.marca||'')+(v.modelo?(' '+v.modelo):'')+(v.anio?(' · '+v.anio):'');info.className='mini-msg ok';}else{if(patenteSyncedId!==null){$('f-equipo').value='';$('f-marca').value='';$('f-modelo').value='';$('f-anio').value='';patenteSyncedId=null;}info.textContent=pat?'Patente no registrada — complete los datos manualmente':'Escriba para buscar en la flota (ej: LRVR, 89, mercedes)';info.className='mini-msg';}}
+function renderVehDatalist(){/* no-op: el autocompletado lee state.vehiculos directamente */}
+function renderVehiculos(){var tb=$('tb-vehiculos');if(!tb)return;if(!state.vehiculos.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">No hay vehículos registrados. Añada vehículos o importe una lista para que las patentes autocompleten los datos en el report.</div></td></tr>';return;}var h='';state.vehiculos.forEach(function(v){h+='<tr><td><b>'+esc(v.patente)+'</b></td><td>'+esc(v.equipo||'—')+'</td><td>'+esc(v.marca||'—')+'</td><td>'+esc(v.modelo||'—')+'</td><td>'+esc(v.anio||'—')+'</td><td class="acts"><button class="btn sm bad" data-act="vdel" data-id="'+v.id+'" type="button">QUITAR</button></td></tr>';});tb.innerHTML=h;}
+function addVehiculo(){var pat=norm($('veh-patente').value);if(!pat){miniMsg('veh-msg','Ingrese la PATENTE del vehículo.',false);$('veh-patente').focus();return;}if(state.vehiculos.some(function(v){return norm(v.patente)===pat;})){miniMsg('veh-msg','Esa patente ya está registrada.',false);return;}state.vehiculos.push({id:uid(),patente:pat,equipo:$('veh-equipo').value.trim(),marca:$('veh-marca').value.trim(),modelo:$('veh-modelo').value.trim(),anio:$('veh-anio').value.trim()});saveState();['veh-patente','veh-equipo','veh-marca','veh-modelo','veh-anio'].forEach(function(i){$(i).value='';});miniMsg('veh-msg','Vehículo añadido correctamente.',true);renderVehiculos();renderVehDatalist();}
+function vehiculoActions(e){var b=e.target.closest('[data-act]');if(!b)return;var act=b.getAttribute('data-act');if(act==='vdel'){var id=b.getAttribute('data-id');var v=null;for(var i=0;i<state.vehiculos.length;i++){if(state.vehiculos[i].id===id){v=state.vehiculos[i];break;}}if(v&&confirm('¿Quitar el vehículo '+v.patente+' de la flota?')){state.vehiculos=state.vehiculos.filter(function(x){return x.id!==id;});saveState();renderVehiculos();renderVehDatalist();}}}
+function importVehiculos(){$('veh-import-box').classList.toggle('hidden');}
+function doImportVehiculos(){var txt=$('veh-import-text').value.trim();if(!txt){miniMsg('veh-msg','Pegue la lista para importar.',false);return;}var lines=txt.split(/\r?\n/);var added=0,skipped=0;lines.forEach(function(line){var c=line.trim();if(!c)return;var parts=c.split(/[,\t;]/).map(function(p){return p.trim();});if(!parts[0]){skipped++;return;}var pat=norm(parts[0]);if(!pat){skipped++;return;}if(state.vehiculos.some(function(v){return norm(v.patente)===pat;})){skipped++;return;}state.vehiculos.push({id:uid(),patente:pat,equipo:parts[1]||'',marca:parts[2]||'',modelo:parts[3]||'',anio:parts[4]||''});added++;});saveState();renderVehiculos();renderVehDatalist();$('veh-import-text').value='';$('veh-import-box').classList.add('hidden');miniMsg('veh-msg','Importación: '+added+' añadidos, '+skipped+' omitidos.',true);}
+/* ================= CONFIGURACIÓN SERVIDOR EXCEL ================= */
+function loadExcelConfig(){var inp=$('cfg-upload-url');if(inp)inp.value=(state.config&&state.config.excelUploadUrl)||'';var tk=$('cfg-upload-token');if(tk)tk.value=(state.config&&state.config.excelUploadToken)||'';}
+function saveExcelConfig(){var v=$('cfg-upload-url').value.trim();var t=$('cfg-upload-token').value.trim();state.config=state.config||{};state.config.excelUploadUrl=v;state.config.excelUploadToken=t;saveState();miniMsg('cfg-msg','Configuración guardada.',true);}
+function testExcelUpload(){var v=$('cfg-upload-url').value.trim();if(!v){miniMsg('cfg-msg','Ingrese primero la URL del servidor.',false);return;}miniMsg('cfg-msg','Probando subida...',true);var blob=new Blob(['test reportes faena'],{type:'text/plain'});uploadExcelForLink(blob,'test.txt',function(url,err){if(url){miniMsg('cfg-msg','✓ Servidor OK. Enlace: '+url,true);}else{miniMsg('cfg-msg','✗ Falló: '+(err||'error'),false);}});}
+/* ================= MODAL DETALLE REPORTE (VER) ================= */
+function reportDetailItems(r){return [['FAENA',r.faena],['N° REPORT',r.nReport||'—'],['FECHA',fmtFecha(r.fecha)],['SUPERVISOR',r.supervisor||'—'],['OPERARIO',r.operario||'—'],['RUT',r.rut||'—'],['HORA INICIO',r.horaInicio||'—'],['HORA FIN',r.horaFin||'—'],['TOTAL HORAS',r.totalHoras||'—'],['PATENTE',r.patente||'—'],['EQUIPO',r.equipo||'—'],['MARCA',r.vehMarca||'—'],['MODELO',r.vehModelo||'—'],['AÑO',r.vehAnio||'—'],['HORÓMETRO INICIAL',r.horometroInicial!=null?fmtNum(r.horometroInicial):'—'],['HORÓMETRO FINAL',r.horometroFinal!=null?fmtNum(r.horometroFinal):'—'],['TOTAL HORÓMETRO',r.totalHorometro!=null?fmtNum(r.totalHorometro):'—'],['KILOMETROS',r.kilometros!=null?fmtNum(r.kilometros):'—'],['PETRÓLEO',r.petroleo||'—'],['CARGA 1 (LITROS)',r.litros1?fmtNum(r.litros1):'—'],['CARGA 2 (LITROS)',r.litros2!=null?fmtNum(r.litros2):'—'],['TOTAL LITROS',r.totalLitros?fmtNum(r.totalLitros):'—'],['M3',r.m3?fmtNum(r.m3):'—']];}
+function buildReportDetailGrid(r){var items=reportDetailItems(r);var g='<div class="det-grid">';items.forEach(function(it){g+='<div class="det-item"><div class="k">'+esc(it[0])+'</div><div class="v">'+esc(it[1])+'</div></div>';});g+='</div>';if(r.observaciones)g+='<div class="det-obs"><h4>OBSERVACIONES DEL REPORT</h4><p>'+esc(r.observaciones)+'</p></div>';return g;}
+function openReportDetailModal(id){var r=findReport(id);if(!r)return;$('modal-detalle').classList.remove('hidden');$('modal-detalle-title').textContent='DETALLE DEL REPORT '+(r.nReport?('N° '+r.nReport)+' — ':'')+r.faena+' — '+fmtFecha(r.fecha);$('modal-detalle-body').innerHTML=buildReportDetailGrid(r);setTimeout(function(){$('modal-detalle').scrollIntoView({behavior:'smooth',block:'start'});},50);}
+function closeReportDetailModal(){$('modal-detalle').classList.add('hidden');}
+function openWhatsAppModal(id){var r=findReport(id);if(!r)return;$('modal-wa').classList.remove('hidden');$('wa-num').value=WHATSAPP_DISPLAY;$('wa-resumen').textContent=buildReportSummary(r);$('wa-status').textContent='';$('wa-resumen').classList.remove('hidden');$('btn-wa-enviar').setAttribute('data-id',id);}
+function closeWhatsAppModal(){$('modal-wa').classList.add('hidden');}
+function sendWhatsAppNow(id){var r=findReport(id);if(!r){return;}var status=$('wa-status');status.className='mini-msg';status.textContent='Preparando Excel y mensaje...';var summary=buildReportSummary(r);var fileName='Reporte_'+(r.nReport?slug(r.nReport):'sn')+'_'+(r.faena?slug(r.faena):'f')+'_'+(r.fecha||todayISO())+'.xls';var xml=buildSingleReportExcelXML(r);var blob=new Blob(['\ufeff'+xml],{type:'application/vnd.ms-excel'});var excelFile=new File([blob],fileName,{type:'application/vnd.ms-excel'});
+/* 1) MOVIL: Web Share API adjunta el Excel directamente en WhatsApp */
+if(navigator.canShare&&navigator.canShare({files:[excelFile]})){status.textContent='Abriendo WhatsApp con el Excel adjunto automáticamente...';navigator.share({text:summary,files:[excelFile]}).then(function(){status.textContent='✓ Excel adjuntado en WhatsApp. Complete el envío en la app.';status.className='mini-msg ok';}).catch(function(e){if(e&&e.name==='AbortError'){status.textContent='Envío cancelado.';status.className='mini-msg';return;}_waFallback(blob,fileName,summary,status,String(e&&e.message||e));});return;}
+/* 2) ESCRITORIO: subir al servidor del usuario y abrir wa.me con el enlace */
+var serverUrl=(state.config&&state.config.excelUploadUrl)?state.config.excelUploadUrl.trim():'';
+if(!serverUrl){_waFallback(blob,fileName,summary,status,'servidor no configurado');return;}
+status.textContent='Subiendo Excel al servidor para generar el enlace público...';
+uploadExcelForLink(blob,fileName,function(url,err){if(url){var finalText=summary+'\n\n📊 Excel del report: '+url;status.textContent='✓ Enlace generado: '+url;status.className='mini-msg ok';_openWhatsApp(finalText);}else{_waFallback(blob,fileName,summary,status,err||'error de subida');}});}
+function uploadExcelForLink(blob,fileName,cb){var url=(state.config&&state.config.excelUploadUrl)?state.config.excelUploadUrl.trim():'';var token=(state.config&&state.config.excelUploadToken)?state.config.excelUploadToken.trim():'';if(!url){cb(null,'servidor no configurado');return;}if(typeof fetch!=='function'){cb(null,'fetch no disponible');return;}var fd=new FormData();fd.append('file',blob,fileName);if(token)fd.append('token',token);var done=false;var to=setTimeout(function(){if(!done){done=true;cb(null,'tiempo agotado');}},30000);try{var hdr={};if(token)hdr['X-Upload-Token']=token;fetch(url,{method:'POST',body:fd,headers:hdr,mode:'cors'}).then(function(r){var ct=r.headers.get('content-type')||'';if(ct.indexOf('json')>=0)return r.json();return r.text().then(function(t){var s=String(t).trim();try{return JSON.parse(s);}catch(e){return {_text:s};}});}).then(function(d){if(done)return;done=true;clearTimeout(to);var link=_extractUploadUrl(d,url);if(link)cb(link,null);else cb(null,(d&&(d.error||d.message))?('servidor: '+(d.error||d.message)):'respuesta sin enlace');}).catch(function(e){if(done)return;done=true;clearTimeout(to);cb(null,String(e&&e.message||e||'error de red'));});}catch(e){if(done)return;done=true;clearTimeout(to);cb(null,String(e));}}
+function _extractUploadUrl(d,base){if(!d)return null;if(typeof d==='string'){var s=d.trim();if(/^https?:\/\//i.test(s))return s;return null;}var keys=['url','link','href','location','download_url','public_url','fileUrl'];for(var i=0;i<keys.length;i++){var v=d[keys[i]];if(typeof v==='string'&&/^https?:\/\//i.test(v))return v;}if(d.data&&typeof d.data==='object'){for(var j=0;j<keys.length;j++){var v2=d.data[keys[j]];if(typeof v2==='string'&&/^https?:\/\//i.test(v2))return v2;}}if(d.file&&typeof d.file==='object'){var v3=d.file.url||d.file.link;if(typeof v3==='string'&&/^https?:\/\//i.test(v3))return v3;}if(typeof d.path==='string'&&d.path){try{return new URL(d.path,base).href;}catch(e){}}return null;}
+function _waFallback(blob,fileName,summary,status,err){try{downloadBlob(blob,fileName);}catch(e){}var txt=summary+'\n\n📊 El Excel del report fue descargado en este dispositivo.';if(err)txt+='\n(No se pudo generar enlace automático: '+err+'. Configure el servidor en ESTADÍSTICAS → CONFIGURACIÓN DEL SERVIDOR DE EXCEL.)';status.textContent='Excel descargado en el dispositivo'+(err?(' ('+err+')'):'')+'. Abra WhatsApp y adjunte el archivo.';status.className='mini-msg bad';_openWhatsApp(txt);}
+function _openWhatsApp(text){var waUrl='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(text);setTimeout(function(){var a=document.createElement('a');a.href=waUrl;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();},400);}
+function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);}
+/* ================= PERSONAL ================= */
+function miniMsg(id,txt,ok){var m=$(id);if(!m)return;m.textContent=txt;m.className='mini-msg '+(ok?'ok':'bad');if(ok)setTimeout(function(){if(m.textContent===txt)m.textContent='';},4000);}
+function reportsOf(nombre,faena){return state.reports.filter(function(r){return norm(r.operario)===norm(nombre)&&(!faena||r.faena===faena);});}
+function extrasOf(nombre,faena){return state.m3Extras.filter(function(e){return norm(e.nombre)===norm(nombre)&&(!faena||!e.faena||e.faena===faena);});}
+function reportCountPersona(p){return (toNum(p.reportBase)||0)+reportsOf(p.nombre,null).length;}
+function m3Persona(p){var rm=reportsOf(p.nombre,null).reduce(function(s,r){return s+(toNum(r.m3)||0);},0);var em=extrasOf(p.nombre,null).reduce(function(s,e){return s+(toNum(e.m3)||0);},0);return round2((toNum(p.m3Base)||0)+rm+em);}
+function addPersona(){if(!isAdmin()){alert('Solo el administrador puede añadir personal.');return;}var nombre=$('per-nombre').value.trim();if(!nombre){miniMsg('per-msg','Ingrese el NOMBRE de la persona.',false);$('per-nombre').focus();return;}if(state.personnel.some(function(p){return norm(p.nombre)===norm(nombre);})){miniMsg('per-msg','Esa persona ya existe en la dotación.',false);return;}state.personnel.push({id:uid(),nombre:nombre,rut:$('per-rut').value.trim(),patente:$('per-patente').value.trim().toUpperCase(),acopio:$('per-acopio').value.trim(),reportBase:toNum($('per-report').value)||0,m3Base:toNum($('per-m3').value)||0});saveState();['per-nombre','per-rut','per-patente','per-acopio','per-report','per-m3'].forEach(function(i){$(i).value='';});miniMsg('per-msg','Persona añadida correctamente.',true);refreshAll();}
+function savePersonaEdit(id){var p=null;for(var i=0;i<state.personnel.length;i++){if(state.personnel[i].id===id){p=state.personnel[i];break;}}if(!p)return;var nombre=$('pe-nombre').value.trim();if(!nombre){miniMsg('per-msg','El NOMBRE no puede quedar vacío.',false);return;}var oldName=p.nombre;p.nombre=nombre;p.rut=$('pe-rut').value.trim();p.patente=$('pe-patente').value.trim().toUpperCase();p.acopio=$('pe-acopio').value.trim();p.reportBase=toNum($('pe-report').value)||0;p.m3Base=toNum($('pe-m3').value)||0;if(norm(oldName)!==norm(nombre)){state.reports.forEach(function(r){if(norm(r.operario)===norm(oldName))r.operario=nombre;});state.m3Extras.forEach(function(e){if(norm(e.nombre)===norm(oldName))e.nombre=nombre;});}saveState();editPersonaId=null;miniMsg('per-msg','Cambios guardados correctamente.',true);refreshAll();}
+function renderPersonal(){var tb=$('tb-personal');$('count-personal').textContent=String(state.personnel.length);if(!state.personnel.length){tb.innerHTML='<tr><td colspan="7"><div class="empty">No hay personal registrado.</div></td></tr>';return;}var h='';state.personnel.forEach(function(p){var ed=editPersonaId===p.id;if(ed){h+='<tr data-pid="'+p.id+'"><td><input id="pe-nombre" value="'+esc(p.nombre)+'"></td><td><input id="pe-rut" value="'+esc(p.rut)+'"></td><td><input id="pe-patente" value="'+esc(p.patente)+'"></td><td><input id="pe-acopio" value="'+esc(p.acopio)+'"></td><td><input id="pe-report" type="number" min="0" step="1" value="'+(toNum(p.reportBase)!=null?toNum(p.reportBase):0)+'"></td><td><input id="pe-m3" type="number" min="0" step="0.01" value="'+(toNum(p.m3Base)!=null?toNum(p.m3Base):0)+'"></td><td class="acts"><button class="btn sm ok" data-act="pguardar" data-id="'+p.id+'" type="button">GUARDAR</button><button class="btn sm sec" data-act="pcancel" type="button">CANCELAR</button></td></tr>';}else{h+='<tr data-pid="'+p.id+'"><td><b>'+esc(p.nombre)+'</b></td><td>'+esc(p.rut||'—')+'</td><td>'+esc(p.patente||'—')+'</td><td>'+esc(p.acopio||'—')+'</td><td class="num">'+reportCountPersona(p)+'</td><td class="num">'+fmtNum(m3Persona(p))+'</td><td class="acts"><button class="btn sm acc" data-act="peditar" data-id="'+p.id+'" type="button">EDITAR</button>'+(canDelete()?'<button class="btn sm bad" data-act="pquitar" data-id="'+p.id+'" type="button">QUITAR</button>':'')+'</td></tr>';}});tb.innerHTML=h;}
+function personalActions(e){if(!isAdmin())return;var b=e.target.closest('[data-act]');if(!b)return;var id=b.getAttribute('data-id');var act=b.getAttribute('data-act');if(act==='peditar'){editPersonaId=id;renderPersonal();}else if(act==='pcancel'){editPersonaId=null;renderPersonal();}else if(act==='pguardar'){savePersonaEdit(id);}else if(act==='pquitar'){var p=null;for(var i=0;i<state.personnel.length;i++){if(state.personnel[i].id===id){p=state.personnel[i];break;}}if(p&&confirm('¿Quitar a '+p.nombre+' del personal? (sus reportes se conservan)')){state.personnel=state.personnel.filter(function(x){return x.id!==id;});if(editPersonaId===id)editPersonaId=null;saveState();refreshAll();}}}
+/* ================= OPERARIO M3 ================= */
+function renderM3(){var f=$('m3-faena').value;var names=allOperarios();var tb=$('tb-m3'),tf=$('tf-m3');var totR=0,totX=0,totT=0;if(!names.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Aún no hay operarios.</div></td></tr>';tf.innerHTML='';$('m3-total-chip').textContent='TOTAL M3: 0';renderM3Extras();return;}var h='';names.forEach(function(n){var reps=reportsOf(n,f);var conM3=reps.filter(function(r){return (toNum(r.m3)||0)>0;});var m3r=round2(reps.reduce(function(s,r){return s+(toNum(r.m3)||0);},0));var m3x=round2(extrasOf(n,f).reduce(function(s,e){return s+(toNum(e.m3)||0);},0));var tt=round2(m3r+m3x);totR+=m3r;totX+=m3x;totT+=tt;h+='<tr><td><b>'+esc(n)+'</b></td><td class="num">'+reps.length+'</td><td class="num">'+conM3.length+'</td><td class="num">'+fmtNum(m3r)+'</td><td class="num">'+fmtNum(m3x)+'</td><td class="num">'+fmtNum(tt)+'</td></tr>';});tb.innerHTML=h;tf.innerHTML='<tr><td>TOTAL</td><td></td><td></td><td class="num">'+fmtNum(round2(totR))+'</td><td class="num">'+fmtNum(round2(totX))+'</td><td class="num">'+fmtNum(round2(totT))+'</td></tr>';$('m3-total-chip').textContent='TOTAL M3: '+fmtNum(round2(totT));renderM3Extras();}
+function renderM3Extras(){var box=$('lista-m3x');if(!state.m3Extras.length){box.innerHTML='<div class="empty">No hay registros M3 manuales. Este campo es opcional.</div>';return;}var h='';sortReportsDesc(state.m3Extras).forEach(function(x){h+='<div class="extra-item"><span><b>'+esc(x.nombre)+'</b> · +'+esc(fmtNum(x.m3))+' M3'+(x.fecha?' · '+esc(fmtFecha(x.fecha)):'')+(x.faena?' · '+esc(x.faena):'')+'</span>'+(canDelete()?'<button class="btn sm bad" data-act="xdel" data-id="'+x.id+'" type="button">QUITAR</button>':'')+'</div>';});box.innerHTML=h;}
+function addM3Extra(){var n=$('m3x-operario').value;var c=toNum($('m3x-cant').value);if(!n){miniMsg('m3x-msg','Seleccione el OPERARIO.',false);return;}if(c==null||c<=0){miniMsg('m3x-msg','Ingrese una CANTIDAD M3 válida.',false);return;}state.m3Extras.push({id:uid(),nombre:n,m3:round2(c),fecha:$('m3x-fecha').value,faena:$('m3x-faena').value});saveState();$('m3x-cant').value='';$('m3x-fecha').value='';miniMsg('m3x-msg','M3 manual añadido y sumado al operario.',true);renderM3();refreshAfterM3();}
+function refreshAfterM3(){renderPersonal();renderHistOp();if(activeTab==='stats')renderStats();}
+/* ================= HISTORIAL OPERARIO ================= */
+function renderHistOp(){var f=$('ho-faena').value;var op=$('ho-operario').value;var reps=sortReportsDesc(state.reports.filter(function(r){return(!f||r.faena===f)&&(!op||norm(r.operario)===norm(op));}));var totMin=0,totM3=0,totKm=0,totL=0;reps.forEach(function(r){totMin+=reportMinutes(r);totM3+=(toNum(r.m3)||0);totKm+=(toNum(r.kilometros)||0);totL+=(toNum(r.totalLitros)||0);});var chips='<span class="chip light">REPORTES: '+reps.length+'</span><span class="chip light">HORAS: '+minToHHMM(totMin)+'</span><span class="chip light">M3: '+fmtNum(round2(totM3))+'</span><span class="chip light">KM: '+fmtNum(round2(totKm))+'</span><span class="chip light">PETRÓLEO: '+fmtNum(round2(totL))+' L</span>';if(f)chips+='<span class="chip gold">FAENA: '+esc(f)+'</span>';if(op)chips+='<span class="chip gold">OPERARIO: '+esc(op)+'</span>';$('ho-chips').innerHTML=chips;var list=$('lista-histop');if(!reps.length){list.innerHTML='<div class="empty">No hay reportes para el filtro seleccionado.</div>';return;}var h='';reps.forEach(function(r){h+=repCardHTML(r,{});});list.innerHTML=h;}
+/* ================= HIST. SUPERVISOR ================= */
+function renderHistSup(){var f=$('hs-faena').value;var reps=sortReportsDesc(state.reports.filter(function(r){return!f||r.faena===f;}));var totM3=0,totL=0;var sups={};reps.forEach(function(r){totM3+=(toNum(r.m3)||0);totL+=(toNum(r.totalLitros)||0);if(r.supervisor)sups[r.supervisor]=1;});var chips='<span class="chip light">REPORTES: '+reps.length+'</span><span class="chip light">M3: '+fmtNum(round2(totM3))+'</span><span class="chip light">PETRÓLEO: '+fmtNum(round2(totL))+' L</span>';var sk=Object.keys(sups);if(sk.length)chips+='<span class="chip gold">SUPERVISORES: '+esc(sk.join(', '))+'</span>';if(f)chips+='<span class="chip gold">FAENA: '+esc(f)+'</span>';$('hs-chips').innerHTML=chips;var list=$('lista-histsup');if(!reps.length){list.innerHTML='<div class="empty">No hay reportes para esta faena.</div>';return;}var h='';reps.forEach(function(r){h+=repCardHTML(r,{detail:true,quick:false});});list.innerHTML=h;renderHsDetail();}
+function renderHsDetail(){if(!hsDetailId){$('hs-detalle-card').classList.add('hidden');return;}var r=findReport(hsDetailId);if(!r){hsDetailId=null;$('hs-detalle-card').classList.add('hidden');return;}$('hs-detalle-card').classList.remove('hidden');$('hs-detalle-title').textContent='DETALLE DEL REPORT '+(r.nReport?('N° '+r.nReport)+' — ':'')+r.faena+' — '+fmtFecha(r.fecha);$('hs-detalle').innerHTML=buildReportDetailGrid(r);$('hs-obs-text').value=r.observacionesSupervisor||'';$('hs-obs-saved').textContent=r.observacionesSupervisor?('GUARDADO: '+r.observacionesSupervisor.slice(0,70)):'Sin observaciones guardadas.';$('hs-obs-saved').className='mini-msg '+(r.observacionesSupervisor?'ok':'');}
+function openHsDetail(id){hsDetailId=id;renderHsDetail();switchSub('detalle');var card=$('hs-detalle-card');card.classList.remove('hidden');setTimeout(function(){card.scrollIntoView({behavior:'smooth',block:'start'});},80);}
+function switchSub(sub){var ts=document.querySelectorAll('.subtab');for(var i=0;i<ts.length;i++)ts[i].classList.toggle('active',ts[i].getAttribute('data-sub')===sub);$('hs-detalle').classList.toggle('hidden',sub!=='detalle');$('hs-obs').classList.toggle('hidden',sub!=='obs');}
+function guardarObs(){var r=findReport(hsDetailId);if(!r){miniMsg('hs-obs-saved','No hay report seleccionado.',false);return;}r.observacionesSupervisor=$('hs-obs-text').value.trim();saveState();$('hs-obs-saved').textContent='OBSERVACIÓN GUARDADA CORRECTAMENTE.';$('hs-obs-saved').className='mini-msg ok';renderHistSup();}
+/* ================= ESTADÍSTICAS AVANZADAS ================= */
+function stFilterReports(){var f=$('st-faena').value;var op=$('st-operario').value;var eq=$('st-equipo').value;var desde=$('st-desde').value;var hasta=$('st-hasta').value;var ab=stPeriodRange();var a=desde||ab[0];var b=hasta||ab[1];return state.reports.filter(function(r){if(f&&r.faena!==f)return false;if(op&&norm(r.operario)!==norm(op))return false;if(eq&&norm(r.equipo)!==norm(eq))return false;if(a||b){if(!r.fecha)return false;if(a&&r.fecha<a)return false;if(b&&r.fecha>b)return false;}return true;});}
+function stPeriodRange(){var ref=$('st-fecha').value||todayISO();if(stPeriod==='dia')return[ref,ref];var d=new Date(ref+'T12:00:00');if(stPeriod==='semana'){var dow=(d.getDay()+6)%7;var mon=new Date(d);mon.setDate(d.getDate()-dow);var sun=new Date(mon);sun.setDate(mon.getDate()+6);return[d2iso(mon),d2iso(sun)];}if(stPeriod==='mes'){var f=new Date(d.getFullYear(),d.getMonth(),1);var l=new Date(d.getFullYear(),d.getMonth()+1,0);return[d2iso(f),d2iso(l)];}return[null,null];}
+function stRangeLabel(){var f=$('st-faena').value||'TODAS';var op=$('st-operario').value||'TODOS';var eq=$('st-equipo').value||'TODOS';var desde=$('st-desde').value;var hasta=$('st-hasta').value;var ab=stPeriodRange();var a=desde||ab[0],b=hasta||ab[1];var rango;if(a||b){rango=(a?fmtFecha(a):'INICIO')+' a '+(b?fmtFecha(b):'HOY');}else{rango='Histórico completo';}var labels={dia:'DÍA',semana:'SEMANA',mes:'MES',total:'TOTAL HISTÓRICO'};return 'Faena: '+f+' · Operario: '+op+' · Equipo: '+eq+' · Período: '+labels[stPeriod]+' ('+rango+')';}
+function renderStats(){if(!isAdmin()){return;}var reps=stFilterReports();var n=reps.length,totM3=0,totMin=0,totHoro=0,totL=0,totKm=0;reps.forEach(function(r){totM3+=(toNum(r.m3)||0);totMin+=reportMinutes(r);if(toNum(r.totalHorometro)!=null)totHoro+=toNum(r.totalHorometro);totL+=(toNum(r.totalLitros)||0);totKm+=(toNum(r.kilometros)||0);});var kpis=[['REPORTES',String(n),'','c1'],['TOTAL M3',fmtNum(round2(totM3)),'reportes con M3','c2'],['TOTAL HORAS',minToHHMM(totMin),'HH:MM','c3'],['TOTAL HORÓMETRO',fmtNum(round2(totHoro)),'horas máquina','c4'],['PETRÓLEO',fmtNum(round2(totL)),'litros','c5'],['KILOMETROS',fmtNum(round2(totKm)),'km','c6']];var h='';kpis.forEach(function(k){h+='<div class="kpi '+k[3]+'"><div class="k">'+k[0]+'</div><div class="v">'+esc(k[1])+'</div><div class="u">'+k[2]+'</div></div>';});$('st-kpis').innerHTML=h;$('st-rango-lbl').textContent=stRangeLabel();updateValAdicional(reps);renderStatsConductor(reps);renderStatsEquipo(reps);renderStatsFaena(reps);renderAlerts(reps);renderKeywordList();renderHorasPersonal(reps);renderProdDia(reps);}
+function renderStatsConductor(reps){var m=new Map();reps.forEach(function(r){var k=String(r.operario||'').trim()||'—';var cur=m.get(k)||{n:0,min:0,m3:0,km:0,lit:0,byDay:{},byWeek:{},byMonth:{}};cur.n++;cur.min+=reportMinutes(r);cur.m3+=(toNum(r.m3)||0);cur.km+=(toNum(r.kilometros)||0);cur.lit+=(toNum(r.totalLitros)||0);var dk=dayKey(r.fecha);var wk=weekKey(r.fecha);var mk=monthKey(r.fecha);if(dk)cur.byDay[dk]=(cur.byDay[dk]||0)+reportMinutes(r);if(wk)cur.byWeek[wk]=(cur.byWeek[wk]||0)+reportMinutes(r);if(mk)cur.byMonth[mk]=(cur.byMonth[mk]||0)+reportMinutes(r);m.set(k,cur);});var rows=Array.from(m.entries()).map(function(en){return{nombre:en[0],data:en[1]};}).sort(function(a,b){return b.data.min-a.data.min;});var tb=$('tb-stats-conductor');if(!rows.length){tb.innerHTML='<tr><td colspan="9"><div class="empty">Sin datos.</div></td></tr>';return;}var h='';rows.forEach(function(x){var d=x.data;var maxDay=0,maxWeek=0,maxMonth=0;Object.keys(d.byDay).forEach(function(k){maxDay=Math.max(maxDay,d.byDay[k]);});Object.keys(d.byWeek).forEach(function(k){maxWeek=Math.max(maxWeek,d.byWeek[k]);});Object.keys(d.byMonth).forEach(function(k){maxMonth=Math.max(maxMonth,d.byMonth[k]);});h+='<tr><td><b>'+esc(x.nombre)+'</b></td><td class="num">'+d.n+'</td><td class="num">'+minToHHMM(maxDay)+'</td><td class="num">'+minToHHMM(maxWeek)+'</td><td class="num">'+minToHHMM(maxMonth)+'</td><td class="num">'+minToHHMM(d.min)+'</td><td class="num">'+fmtNum(round2(d.m3))+'</td><td class="num">'+fmtNum(round2(d.km))+'</td><td class="num">'+fmtNum(round2(d.lit))+'</td></tr>';});tb.innerHTML=h;}
+function renderStatsEquipo(reps){var m=new Map();reps.forEach(function(r){var k=String(r.equipo||'').trim()||'— SIN EQUIPO —';var cur=m.get(k)||{n:0,horo:0,km:0,lit:0,m3:0};cur.n++;if(toNum(r.totalHorometro)!=null)cur.horo+=toNum(r.totalHorometro);cur.km+=(toNum(r.kilometros)||0);cur.lit+=(toNum(r.totalLitros)||0);cur.m3+=(toNum(r.m3)||0);m.set(k,cur);});var rows=Array.from(m.entries()).map(function(en){return{equipo:en[0],data:en[1]};}).sort(function(a,b){return b.data.horo-a.data.horo;});var tb=$('tb-stats-equipo');if(!rows.length){tb.innerHTML='<tr><td colspan="6"><div class="empty">Sin datos.</div></td></tr>';return;}var h='';rows.forEach(function(x){var d=x.data;h+='<tr><td><b>'+esc(x.equipo)+'</b></td><td class="num">'+d.n+'</td><td class="num">'+fmtNum(round2(d.horo))+'</td><td class="num">'+fmtNum(round2(d.km))+'</td><td class="num">'+fmtNum(round2(d.lit))+'</td><td class="num">'+fmtNum(round2(d.m3))+'</td></tr>';});tb.innerHTML=h;}
+function renderStatsFaena(reps){var m=new Map();reps.forEach(function(r){var k=String(r.faena||'').trim()||'—';var cur=m.get(k)||{n:0,min:0,horo:0,lit:0,m3:0,km:0};cur.n++;cur.min+=reportMinutes(r);if(toNum(r.totalHorometro)!=null)cur.horo+=toNum(r.totalHorometro);cur.lit+=(toNum(r.totalLitros)||0);cur.m3+=(toNum(r.m3)||0);cur.km+=(toNum(r.kilometros)||0);m.set(k,cur);});var rows=Array.from(m.entries()).map(function(en){return{faena:en[0],data:en[1]};}).sort(function(a,b){return b.data.n-a.data.n;});var tb=$('tb-stats-faena');if(!rows.length){tb.innerHTML='<tr><td colspan="7"><div class="empty">Sin datos.</div></td></tr>';return;}var h='';rows.forEach(function(x){var d=x.data;h+='<tr><td><b>'+esc(x.faena)+'</b></td><td class="num">'+d.n+'</td><td class="num">'+fmtNum(round2(d.m3))+'</td><td class="num">'+minToHHMM(d.min)+'</td><td class="num">'+fmtNum(round2(d.horo))+'</td><td class="num">'+fmtNum(round2(d.lit))+'</td><td class="num">'+fmtNum(round2(d.km))+'</td></tr>';});tb.innerHTML=h;}
+/* ================= ALERTAS DE OBSERVACIONES ================= */
+function renderAlerts(reps){var alerts=[];var lvlOrder={alta:3,media:2,baja:1};reps.forEach(function(r){var hit=reportHasAlert(r);if(hit)alerts.push({r:r,hit:hit});});alerts.sort(function(a,b){return lvlOrder[b.hit.level]-lvlOrder[a.hit.level];});var chips=['<span class="chip light">TOTAL ALERTAS: '+alerts.length+'</span>'];var counts={alta:0,media:0,baja:0};alerts.forEach(function(a){counts[a.hit.level]=(counts[a.hit.level]||0)+1;});if(counts.alta)chips.push('<span class="chip" style="background:#fde8e8;border-color:#f5b8b8;color:#991b1b">ALTA: '+counts.alta+'</span>');if(counts.media)chips.push('<span class="chip" style="background:#fff3e0;border-color:#f5d99c;color:#92400e">MEDIA: '+counts.media+'</span>');if(counts.baja)chips.push('<span class="chip" style="background:#fff9e6;border-color:#f5e89c;color:#854d0e">BAJA: '+counts.baja+'</span>');$('st-alert-chips').innerHTML=chips.join('');var box=$('alert-list');if(!alerts.length){box.innerHTML='<div class="empty">No se detectaron alertas en las observaciones de los reportes filtrados.</div>';return;}var h='';alerts.forEach(function(a){var r=a.r;var lvl=a.hit.level;var lvlLabel={alta:'ALTA',media:'MEDIA',baja:'BAJA'}[lvl];h+='<div class="alert-item '+lvl+'"><div class="al-main"><span class="alert-sev">'+lvlLabel+'</span> &nbsp; Palabra: "<b>'+esc(a.hit.word)+'</b>" &nbsp;· Report '+(r.nReport?('N° '+esc(r.nReport)):'')+' — '+esc(r.faena)+' — '+fmtFecha(r.fecha)+' — Operario: '+esc(r.operario||'—')+'</div><div class="al-meta">'+esc(String(r.observaciones||'').slice(0,90))+(String(r.observaciones||'').length>90?'…':'')+'</div></div>';});box.innerHTML=h;}
+/* ================= PALABRAS CLAVE (ADMIN) ================= */
+function renderKeywordList(){var box=$('kw-list');if(!state.keywords.length){box.innerHTML='<div class="empty">No hay palabras clave configuradas.</div>';return;}var h='';state.keywords.forEach(function(kw,idx){h+='<div class="kw-item"><span><b>'+esc(kw.word)+'</b> <span class="kw-sev '+kw.level+'">'+kw.level+'</span></span>'+(canDelete()?'<button class="btn sm bad" data-act="kwdel" data-idx="'+idx+'" type="button">QUITAR</button>':'')+'</div>';});box.innerHTML=h;}
+function addKeyword(){if(!isAdmin())return;var w=$('kw-word').value.trim().toLowerCase();var lvl=$('kw-level').value;if(!w){alert('Ingrese una palabra o frase.');return;}if(state.keywords.some(function(k){return norm(k.word)===norm(w);})){alert('Esa palabra ya existe.');return;}state.keywords.push({word:w,level:lvl});saveState();$('kw-word').value='';renderKeywordList();renderAlerts(stFilterReports());}
+function removeKeyword(idx){if(!isAdmin())return;var kw=state.keywords[idx];if(!kw)return;if(!confirm('¿Quitar la palabra "'+kw.word+'" de la lista de alertas?'))return;state.keywords.splice(idx,1);saveState();renderKeywordList();renderAlerts(stFilterReports());refreshAll();}
+/* ================= VALOR ADICIONAL + HORAS + PROD ================= */
+function updateValAdicional(reps){reps=reps||stFilterReports();var base=0;reps.forEach(function(r){base+=(toNum(r.m3)||0);});base=round2(base);var extra=toNum($('st-m3-add').value)||0;$('st-m3-base').textContent=fmtNum(base);$('st-m3-addlbl').textContent=fmtNum(extra);$('st-m3-new').textContent=fmtNum(round2(base+extra));}
+function horasPorPersonal(reps){var m=new Map();reps.forEach(function(r){var k=String(r.operario||'').trim()||'—';var cur=m.get(k)||{min:0,n:0};cur.min+=reportMinutes(r);cur.n++;m.set(k,cur);});return Array.from(m.entries()).map(function(en){return{nombre:en[0],min:en[1].min,n:en[1].n};}).sort(function(a,b){return b.min-a.min;});}
+function renderHorasPersonal(reps){var rows=horasPorPersonal(reps);var tb=$('tb-horas-personal');if(!rows.length){tb.innerHTML='<tr><td colspan="3"><div class="empty">Sin datos para el filtro seleccionado.</div></td></tr>';}else{var h='';rows.forEach(function(x){h+='<tr><td><b>'+esc(x.nombre)+'</b></td><td class="num">'+x.n+'</td><td class="num">'+minToHHMM(x.min)+'</td></tr>';});tb.innerHTML=h;}drawChart($('ch-horas'),rows.map(function(x){return{label:x.nombre,value:Math.round(x.min/60*100)/100,vfmt:minToHHMM(x.min)};}),{color:'#1d4e6b',yfmt:function(v){return v+'h';}});}
+function prodPorDia(reps){var m=new Map();reps.forEach(function(r){var mv=toNum(r.m3)||0;if(mv>0&&r.fecha){var cur=m.get(r.fecha)||{m3:0,n:0};cur.m3=round2(cur.m3+mv);cur.n++;m.set(r.fecha,cur);}});return Array.from(m.entries()).map(function(en){return{fecha:en[0],m3:en[1].m3,n:en[1].n};}).sort(function(a,b){return String(a.fecha).localeCompare(String(b.fecha));});}
+function renderProdDia(reps){var rows=prodPorDia(reps);var tb=$('tb-prod-dia');if(!rows.length){tb.innerHTML='<tr><td colspan="3"><div class="empty">Sin reportes con M3 para el filtro seleccionado.</div></td></tr>';}else{var h='';rows.forEach(function(x){h+='<tr><td><b>'+esc(fmtFecha(x.fecha))+'</b></td><td class="num">'+x.n+'</td><td class="num">'+fmtNum(x.m3)+'</td></tr>';});tb.innerHTML=h;}drawChart($('ch-prod'),rows.map(function(x){return{label:fmtFecha(x.fecha).slice(0,5),value:x.m3,vfmt:fmtNum(x.m3)};}),{color:'#b45309',yfmt:function(v){return v;}});}
+/* ================= GRÁFICOS (CANVAS) ================= */
+function drawBarsOn(ctx,W,H,items,opts){opts=opts||{};var padL=48,padR=12,padT=22,padB=40;var iw=W-padL-padR,ih=H-padT-padB;if(ih<=10||iw<=10)return;var max=Math.max(1,Math.max.apply(null,items.map(function(i){return i.value||0;})))*1.18;ctx.strokeStyle='#e2e8f0';ctx.fillStyle='#94a3b8';ctx.font='600 10px Segoe UI, Arial';ctx.textAlign='right';ctx.lineWidth=1;var steps=4;for(var s=0;s<=steps;s++){var v=max*s/steps;var y=padT+ih-ih*(s/steps);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();ctx.fillText(opts.yfmt?opts.yfmt(Math.round(v*10)/10):String(Math.round(v)),padL-6,y+3);}var n=items.length;var slot=iw/n;var bw=Math.max(10,Math.min(64,slot*0.6));var rot=n>6||items.some(function(i){return String(i.label).length>8;});items.forEach(function(it,i){var val=it.value||0;var bh=Math.max(2,ih*(val/max));var x=padL+slot*i+(slot-bw)/2;var y=padT+ih-bh;ctx.fillStyle=opts.color||'#1d4e6b';ctx.fillRect(x,y,bw,bh);if(it.vfmt!=null){ctx.fillStyle='#0f172a';ctx.font='700 10.5px Segoe UI, Arial';ctx.textAlign='center';ctx.fillText(it.vfmt,x+bw/2,y-5);}ctx.save();ctx.fillStyle='#64748b';ctx.font='600 10px Segoe UI, Arial';if(rot){ctx.translate(x+bw/2,H-padB+10);ctx.rotate(-Math.PI/5);ctx.textAlign='right';ctx.fillText(it.label,0,6);}else{ctx.textAlign='center';ctx.fillText(it.label,x+bw/2,H-padB+14);}ctx.restore();});}
+function drawChart(cv,items,opts){if(!cv)return;var W=cv.clientWidth||640,H=cv.clientHeight||250;var dpr=window.devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;var ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);if(!items.length){ctx.fillStyle='#94a3b8';ctx.font='600 12px Segoe UI, Arial';ctx.textAlign='center';ctx.fillText('Sin datos para mostrar',W/2,H/2);return;}drawBarsOn(ctx,W,H,items,opts);}
+function chartDataURL(items,opts,w,h){var c=document.createElement('canvas');c.width=w;c.height=h;var ctx=c.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);if(items.length)drawBarsOn(ctx,w,h,items,opts);return c.toDataURL('image/png');}
+/* ================= EXPORTACIÓN (WORD / EXCEL) ================= */
+var expPeriod='total';
+function byFechaAsc(a,b){return String(a.fecha||'').localeCompare(String(b.fecha||''))||(a.createdAt||0)-(b.createdAt||0);}
+function expRange(){if(expPeriod==='dia'){var v=$('ex-dia').value||todayISO();return[v,v];}if(expPeriod==='semana'){var v2=$('ex-semana').value||todayISO();var d=new Date(v2+'T12:00:00');var dow=(d.getDay()+6)%7;var mon=new Date(d);mon.setDate(d.getDate()-dow);var sun=new Date(mon);sun.setDate(mon.getDate()+6);return[d2iso(mon),d2iso(sun)];}if(expPeriod==='mes'){var mv=$('ex-mes').value;if(!mv){var t=new Date();mv=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0');}var pp=mv.split('-');var f=new Date(+pp[0],+pp[1]-1,1);var l=new Date(+pp[0],+pp[1],0);return[d2iso(f),d2iso(l)];}if(expPeriod==='rango'){return[$('ex-desde').value||null,$('ex-hasta').value||null];}return[null,null];}
+function exportFilteredReports(){var f=$('ex-faena').value,op=$('ex-operario').value;var ab=expRange(),a=ab[0],b=ab[1];return state.reports.filter(function(r){if(f&&r.faena!==f)return false;if(op&&norm(r.operario)!==norm(op))return false;if(a||b){if(!r.fecha)return false;if(a&&r.fecha<a)return false;if(b&&r.fecha>b)return false;}return true;});}
+function expMeta(){var f=$('ex-faena').value||'TODAS LAS FAENAS';var op=$('ex-operario').value||'TODOS LOS OPERARIOS';var names={dia:'DIA',semana:'SEMANA',mes:'MES',rango:'RANGO_DE_FECHAS',total:'TOTAL'};var labels={dia:'DÍA',semana:'SEMANA',mes:'MES',rango:'RANGO DE FECHAS',total:'TOTAL HISTÓRICO'};var ab=expRange();var rango=(ab[0]||ab[1])?((ab[0]?fmtFecha(ab[0]):'INICIO')+' a '+(ab[1]?fmtFecha(ab[1]):'HOY')):'Histórico completo';return{faena:f,operario:op,periodo:labels[expPeriod],periodoKey:names[expPeriod],rango:rango};}
+function expTotals(reps){var t={n:reps.length,m3:0,min:0,horo:0,lit:0,km:0};reps.forEach(function(r){t.m3+=(toNum(r.m3)||0);t.min+=reportMinutes(r);if(toNum(r.totalHorometro)!=null)t.horo+=toNum(r.totalHorometro);t.lit+=(toNum(r.totalLitros)||0);t.km+=(toNum(r.kilometros)||0);});t.m3=round2(t.m3);t.horo=round2(t.horo);t.lit=round2(t.lit);t.km=round2(t.km);return t;}
+function expFileName(){var m=expMeta();return 'Informe_'+slug(m.faena)+(m.operario!=='TODOS LOS OPERARIOS'?'_'+slug(m.operario):'')+'_'+m.periodoKey+'_'+todayISO();}
+function setExpPeriod(p){expPeriod=p;var bs=document.querySelectorAll('.xpbtn');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('active',bs[i].getAttribute('data-xp')===p);$('ex-row-dia').classList.toggle('hidden',p!=='dia');$('ex-row-semana').classList.toggle('hidden',p!=='semana');$('ex-row-mes').classList.toggle('hidden',p!=='mes');$('ex-row-desde').classList.toggle('hidden',p!=='rango');$('ex-row-hasta').classList.toggle('hidden',p!=='rango');renderExportInfo();}
+function renderExportInfo(){var el=$('ex-count');if(!el)return;var reps=exportFilteredReports();el.textContent=reps.length+(reps.length===1?' REPORTE':' REPORTES');var m=expMeta();$('ex-rango-lbl').textContent='Faena: '+m.faena+' · Operario: '+m.operario+' · Período: '+m.periodo+' ('+m.rango+')';}
+function guardExport(){if(!exportFilteredReports().length){alert('No hay reportes para los filtros seleccionados.');return false;}return true;}
+function download(name,content,mime){var blob=new Blob(['\ufeff'+content],{type:mime});downloadBlob(blob,name);}
+function slug(s){return norm(s).replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'TODAS';}
+function wTable(headers,rows,cls){var h='<table'+(cls?' class="'+cls+'"':'')+'><tr>';headers.forEach(function(x){h+='<th>'+esc(x)+'</th>';});h+='</tr>';rows.forEach(function(r){h+='<tr>';r.forEach(function(c){h+='<td>'+esc(c==null?'':c)+'</td>';});h+='</tr>';});return h+'</table>';}
+function exportWord(){if(!guardExport())return;var reps=exportFilteredReports().slice().sort(byFechaAsc);var m=expMeta();var t=expTotals(reps);var rowsH=horasPorPersonal(reps);var rowsP=prodPorDia(reps);var imgH=rowsH.length?chartDataURL(rowsH.map(function(x){return{label:x.nombre,value:Math.round(x.min/60*100)/100};}),{color:'#1d4e6b',yfmt:function(v){return v+'h';}},1000,380):'';var imgP=rowsP.length?chartDataURL(rowsP.map(function(x){return{label:fmtFecha(x.fecha).slice(0,5),value:x.m3};}),{color:'#b45309',yfmt:function(v){return v;}},1000,380):'';var detH=['N°','N° REPORT','FECHA','FAENA','OPERARIO','RUT','H.INI','H.FIN','T.HORAS','HÓM.INI','HÓM.FIN','T.HÓM','KM','PATENTE','EQUIPO','PETRÓLEO','LITROS','M3','SUPERVISOR','OBSERVACIONES'];var detRows=reps.map(function(r,i){return[i+1,r.nReport||'',fmtFecha(r.fecha),r.faena,r.operario||'',r.rut||'',r.horaInicio||'',r.horaFin||'',r.totalHoras||'',r.horometroInicial!=null?fmtNum(r.horometroInicial):'',r.horometroFinal!=null?fmtNum(r.horometroFinal):'',r.totalHorometro!=null?fmtNum(r.totalHorometro):'',r.kilometros!=null?fmtNum(r.kilometros):'',r.patente||'',r.equipo||'',r.petroleo||'',r.totalLitros?fmtNum(r.totalLitros):'',r.m3?fmtNum(r.m3):'',r.supervisor||'',r.observaciones||''];});var perRows=state.personnel.map(function(p){return[p.nombre,p.rut||'',p.patente||'',p.acopio||'',reportCountPersona(p),fmtNum(m3Persona(p))];});var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Informe Ejecutivo de Faena</title><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]--><style>@page{size:A4;margin:1.6cm}body{font-family:Calibri,Arial,sans-serif;color:#12263a;font-size:11pt}h1{color:#0b2537;font-size:19pt;margin:0 0 4pt}h2{color:#0b2537;font-size:12.5pt;border-bottom:2px solid #f59e0b;padding-bottom:3pt;margin:16pt 0 7pt}.meta{color:#475569;font-size:9.5pt;margin:0 0 4pt}table{border-collapse:collapse;width:100%;margin:6pt 0 12pt}th{background:#0b2537;color:#ffffff;border:1px solid #333;padding:4pt 5pt;font-size:9pt;text-align:left}td{border:1px solid #94a3b3;padding:3pt 5pt;font-size:9pt}table.det th,table.det td{font-size:7.6pt;padding:2.5pt 3pt}tr:nth-child(even) td{background:#f1f5f9}.kpi{font-size:11.5pt;margin:2pt 0}.kpi b{color:#b45309}.imgwrap{text-align:center;margin:8pt 0 4pt}.pie{color:#64748b;font-size:8.5pt;margin-top:16pt;border-top:1px solid #cbd5e1;padding-top:6pt}</style></head><body>';html+='<h1>INFORME EJECUTIVO DE FAENA</h1><p class="meta"><b>Faena:</b> '+esc(m.faena)+'</p><p class="meta"><b>Operario:</b> '+esc(m.operario)+'</p><p class="meta"><b>Período:</b> '+esc(m.periodo)+' — '+esc(m.rango)+'</p><p class="meta"><b>Generado:</b> '+esc(fmtFecha(todayISO()))+'</p>';html+='<h2>1. RESUMEN GENERAL</h2><p class="kpi"><b>Reportes:</b> '+t.n+' &nbsp;&nbsp; <b>Total M3:</b> '+esc(fmtNum(t.m3))+' &nbsp;&nbsp; <b>Horas:</b> '+minToHHMM(t.min)+' &nbsp;&nbsp; <b>Horómetro:</b> '+esc(fmtNum(t.horo))+' &nbsp;&nbsp; <b>Km:</b> '+esc(fmtNum(t.km))+' &nbsp;&nbsp; <b>Petróleo:</b> '+esc(fmtNum(t.lit))+' L</p>';html+='<h2>2. HORAS TRABAJADAS POR PERSONAL</h2>'+wTable(['OPERARIO','N° REPORTES','HORAS TRABAJADAS'],rowsH.map(function(x){return[x.nombre,x.n,minToHHMM(x.min)];}));if(imgH)html+='<div class="imgwrap"><img src="'+imgH+'" style="width:620px"></div>';html+='<h2>3. PRODUCCIÓN POR DÍA</h2>'+wTable(['FECHA','N° REPORTES CON M3','M3 PRODUCIDOS'],rowsP.map(function(x){return[fmtFecha(x.fecha),x.n,fmtNum(x.m3)];}));if(imgP)html+='<div class="imgwrap"><img src="'+imgP+'" style="width:620px"></div>';html+='<h2>4. DETALLE COMPLETO DE REPORTES ('+t.n+')</h2>'+wTable(detH,detRows,'det');html+='<h2>5. DOTACIÓN (PERSONAL)</h2>'+wTable(['NOMBRE','RUT','PATENTE','ACOPIO','REPORT','M3'],perRows);html+='<p class="pie">Informe generado por el Sistema de Reportes de Faena.</p></body></html>';download(expFileName()+'.doc',html,'application/msword');}
+/* ================= EXCEL (SpreadsheetML XML) ================= */
+function xmlEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function xCellS(v){return '<Cell ss:StyleID="bd"><Data ss:Type="String">'+xmlEsc(v)+'</Data></Cell>';}
+function xCellN(v){if(v==null||v===''||!Number.isFinite(Number(v)))return '<Cell ss:StyleID="bd"/>';return '<Cell ss:StyleID="num"><Data ss:Type="Number">'+Number(v)+'</Data></Cell>';}
+function xCellB(){return '<Cell ss:StyleID="bd"/>';}
+function xHead(cells){return '<Row>'+cells.map(function(c){return '<Cell ss:StyleID="hdr"><Data ss:Type="String">'+xmlEsc(c)+'</Data></Cell>';}).join('')+'</Row>';}
+function xRow(cells){return '<Row>'+cells.join('')+'</Row>';}
+function escColRanges(nRows,nCols){return 'A1:'+String.fromCharCode(64+nCols)+(nRows+1);}
+function xSheet(name,widths,rows,af){return '<Worksheet ss:Name="'+xmlEsc(name)+'"><Table>'+widths.map(function(w){return '<Column ss:AutoFitWidth="0" ss:Width="'+w+'"/>';}).join('')+rows.join('')+'</Table>'+(af?'<AutoFilter ss:Range="'+af+'"/>':'')+'<PageMargins ss:Left="0.5" ss:Right="0.5" ss:Top="0.6" ss:Bottom="0.6"/></Worksheet>';}
+function xStyles(){var bd='<Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#000000"/></Borders>';var s='<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="Calibri" ss:Size="11" ss:Color="#12263A"/></Style>';s+='<Style ss:ID="bd">'+bd+'</Style>';s+='<Style ss:ID="hdr">'+bd+'<Font ss:FontName="Calibri" ss:Size="11" ss:Color="#FFFFFF" ss:Bold="1"/><Interior ss:Color="#0B2537" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/></Style>';s+='<Style ss:ID="num">'+bd+'<NumberFormat ss:Format="0.00"/></Style>';s+='<Style ss:ID="ttl">'+bd+'<Font ss:FontName="Calibri" ss:Size="12" ss:Bold="1" ss:Color="#0B2537"/></Style>';return s;}
+function buildReportRowsXML(reps){var repRows=[xHead(['FAENA','N° REPORT','FECHA','SUPERVISOR','OPERARIO','RUT','HORA INICIO','HORA FIN','TOTAL HORAS','PATENTE','EQUIPO','HORÓMETRO INICIAL','HORÓMETRO FINAL','TOTAL HORÓMETRO','KILOMETROS','PETRÓLEO','LITROS CARGA 1','LITROS CARGA 2','TOTAL LITROS','M3','OBSERVACIONES','OBS. SUPERVISOR'])];reps.forEach(function(r){repRows.push(xRow([xCellS(r.faena||''),xCellS(r.nReport||''),xCellS(r.fecha||''),xCellS(r.supervisor||''),xCellS(r.operario||''),xCellS(r.rut||''),xCellS(r.horaInicio||''),xCellS(r.horaFin||''),xCellS(r.totalHoras||''),xCellS(r.patente||''),xCellS(r.equipo||''),xCellN(r.horometroInicial),xCellN(r.horometroFinal),xCellN(r.totalHorometro),xCellN(r.kilometros),xCellS(r.petroleo||''),xCellN(r.litros1||0),xCellN(r.litros2),xCellN(r.totalLitros||0),xCellN(r.m3||0),xCellS(r.observaciones||''),xCellS(r.observacionesSupervisor||'')]));});return repRows;}
+function buildFullExcelXML(reps,m,t){reps=reps.slice().sort(byFechaAsc);m=m||expMeta();t=t||expTotals(reps);var sumRows=[xRow(['<Cell ss:StyleID="ttl"><Data ss:Type="String">INFORME DE REPORTES — RESUMEN</Data></Cell>'])];sumRows.push(xRow([xCellS('Generado'),xCellS(fmtFecha(todayISO()))]));sumRows.push(xRow([xCellS('Faena'),xCellS(m.faena)]));sumRows.push(xRow([xCellS('Operario'),xCellS(m.operario)]));sumRows.push(xRow([xCellS('Período'),xCellS(m.periodo+' ('+m.rango+')')]));sumRows.push(xRow([xCellB()]));sumRows.push(xHead(['INDICADOR','VALOR']));sumRows.push(xRow([xCellS('N° de reportes'),xCellN(t.n)]));sumRows.push(xRow([xCellS('Total M3'),xCellN(t.m3)]));sumRows.push(xRow([xCellS('Total horas (HH:MM)'),xCellS(minToHHMM(t.min))]));sumRows.push(xRow([xCellS('Total horómetro'),xCellN(t.horo)]));sumRows.push(xRow([xCellS('Total kilómetros'),xCellN(t.km)]));sumRows.push(xRow([xCellS('Petróleo (litros)'),xCellN(t.lit)]));var repRows=buildReportRowsXML(reps);var rowsH=horasPorPersonal(reps);var hpRows=[xHead(['OPERARIO','N° REPORTES','HORAS TRABAJADAS'])];rowsH.forEach(function(x){hpRows.push(xRow([xCellS(x.nombre),xCellN(x.n),xCellS(minToHHMM(x.min))]));});var rowsP=prodPorDia(reps);var pdRows=[xHead(['FECHA','N° REPORTES CON M3','M3 PRODUCIDOS'])];rowsP.forEach(function(x){pdRows.push(xRow([xCellS(fmtFecha(x.fecha)),xCellN(x.n),xCellN(x.m3)]));});var perRows=[xHead(['NOMBRE','RUT','PATENTE','ACOPIO','REPORT','M3'])];state.personnel.forEach(function(p){perRows.push(xRow([xCellS(p.nombre),xCellS(p.rut||''),xCellS(p.patente||''),xCellS(p.acopio||''),xCellN(reportCountPersona(p)),xCellN(m3Persona(p))]));});var m3Rows=[xHead(['OPERARIO','N° REPORTES','REPORTES CON M3','M3 (REPORTES)','M3 MANUAL','TOTAL M3'])];var names=allOperarios();var gT=0;names.forEach(function(n){var rr=reportsOf(n,null);var conM3=rr.filter(function(r){return (toNum(r.m3)||0)>0;}).length;var m3r=round2(rr.reduce(function(s,r){return s+(toNum(r.m3)||0);},0));var m3x=round2(extrasOf(n,null).reduce(function(s,e){return s+(toNum(e.m3)||0);},0));gT=round2(gT+m3r+m3x);m3Rows.push(xRow([xCellS(n),xCellN(rr.length),xCellN(conM3),xCellN(m3r),xCellN(m3x),xCellN(round2(m3r+m3x))]));});if(names.length)m3Rows.push(xRow(['<Cell ss:StyleID="hdr"><Data ss:Type="String">TOTAL</Data></Cell>',xCellB(),xCellB(),xCellB(),xCellB(),xCellN(gT)]));var xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>';xml+='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40"><DocumentProperties xmlns="urn:schemas-microsoft-com:office:office"><Author>Sistema Reportes de Faena</Author></DocumentProperties><Styles>';xml+=xStyles();xml+='</Styles>';xml+=xSheet('RESUMEN',[130,240],sumRows,null);xml+=xSheet('REPORTES',[70,70,80,110,120,100,80,80,80,70,90,110,110,110,80,70,90,90,90,70,180,180],repRows,escColRanges(repRows.length-1,22));xml+=xSheet('HORAS POR PERSONAL',[160,110,130],hpRows,escColRanges(hpRows.length-1,3));xml+=xSheet('PRODUCCION POR DIA',[100,150,130],pdRows,escColRanges(pdRows.length-1,3));xml+=xSheet('PERSONAL',[150,110,80,120,70,80],perRows,escColRanges(perRows.length-1,6));xml+=xSheet('M3 POR OPERARIO',[150,90,110,100,90,80],m3Rows,null);xml+='</Workbook>';return xml;}
+function exportExcel(){if(!guardExport())return;var reps=exportFilteredReports();var m=expMeta();var t=expTotals(reps);var xml=buildFullExcelXML(reps,m,t);download(expFileName()+'.xls',xml,'application/vnd.ms-excel');}
+function exportAllReports(){var reps=state.reports.slice().sort(byFechaAsc);if(!reps.length){alert('No hay reportes para exportar.');return;}var m={faena:'TODAS LAS FAENAS',operario:'TODOS LOS OPERARIOS',periodo:'TOTAL HISTÓRICO',periodoKey:'TOTAL',rango:'Histórico completo'};var t=expTotals(reps);var xml=buildFullExcelXML(reps,m,t);download('TODOS_LOS_REPORTES_'+todayISO()+'.xls',xml,'application/vnd.ms-excel');}
+/* EXCEL INDIVIDUAL POR REPORT */
+function buildSingleReportExcelXML(r){var m={faena:r.faena||'—',operario:r.operario||'—',periodo:'INDIVIDUAL',periodoKey:'INDIVIDUAL',rango:fmtFecha(r.fecha)};var t=expTotals([r]);var repRows=buildReportRowsXML([r]);var xml='<?xml version="1.0" encoding="UTF-8"?><?mso-application progid="Excel.Sheet"?>';xml+='<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" xmlns:html="http://www.w3.org/TR/REC-html40"><Styles>';xml+=xStyles();xml+='</Styles>';xml+=xSheet('REPORTE',[70,70,80,110,120,100,80,80,80,70,90,110,110,110,80,70,90,90,90,70,180,180],repRows,null);xml+='</Workbook>';return xml;}
+function exportSingleReportExcel(id){var r=findReport(id);if(!r)return;var xml=buildSingleReportExcelXML(r);var fn='Reporte_'+(r.nReport?slug(r.nReport):'sn')+'_'+(r.faena?slug(r.faena):'f')+'_'+(r.fecha||todayISO())+'.xls';download(fn,xml,'application/vnd.ms-excel');}
+/* IMPORT EXCEL INDIVIDUAL (actualiza un report existente) */
+function importSingleReportExcel(id){var r=findReport(id);if(!r)return;var inp=document.createElement('input');inp.type='file';inp.accept='.xls,.xml,application/vnd.ms-excel,text/xml';inp.onchange=function(){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var parsed=parseExcelXML(rd.result);var reports=extractReportsFromParsed(parsed);if(!reports.length){alert('No se encontraron reportes en el archivo Excel.');return;}var nr=reports[0];var merged=Object.assign({},r,nr,{id:r.id,createdAt:r.createdAt,observacionesSupervisor:r.observacionesSupervisor||nr.observacionesSupervisor||''});var idx=state.reports.indexOf(r);state.reports[idx]=merged;saveState();refreshAll();alert('Report actualizado desde Excel correctamente.');}catch(err){alert('Error al leer el Excel: '+err);}};rd.readAsText(f);};inp.click();}
+/* ================= IMPORTAR EXCEL AL SISTEMA (ADMIN) ================= */
+var pendingImport=null;
+function pickExcelImport(){if(!isAdmin())return;$('imp-excel-file').click();}
+function onExcelFileChange(inp){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var parsed=parseExcelXML(rd.result);var reports=extractReportsFromParsed(parsed);if(!reports.length){miniMsg('imp-msg','No se encontraron reportes en el archivo Excel.',false);return;}pendingImport=reports;$('imp-info').textContent='Excel detectado: '+reports.length+' reportes encontrados. Elija REEMPLAZAR TODO o FUSIONAR/ACTUALIZAR.';$('imp-panel').classList.remove('hidden');}catch(err){miniMsg('imp-msg','Error al leer el archivo: '+err,false);}};rd.readAsText(f);inp.value='';}
+function parseExcelXML(text){var dom=new DOMParser().parseFromString(text,'application/xml');var errNode=dom.getElementsByTagName('parsererror')[0];if(errNode)throw new Error('El archivo no es un XML válido.');var sheets=dom.getElementsByTagName('Worksheet');var result={};for(var i=0;i<sheets.length;i++){var name=sheets[i].getAttribute('ss:Name')||('Hoja'+i);var rows=sheets[i].getElementsByTagName('Row');var data=[];for(var j=0;j<rows.length;j++){var cells=rows[j].getElementsByTagName('Cell');var rowData=[];var ssIndex=1;for(var k=0;k<cells.length;k++){var ssIdx=cells[k].getAttribute('ss:Index');if(ssIdx){var idx=parseInt(ssIdx,10);while(rowData.length<idx-1)rowData.push('');}var dataEl=cells[k].getElementsByTagName('Data')[0];rowData.push(dataEl?dataEl.textContent:'');}data.push(rowData);}result[name]=data;}return result;}
+function extractReportsFromParsed(parsed){var sheet=null;var keys=Object.keys(parsed);for(var i=0;i<keys.length;i++){if(/report/i.test(keys[i])){sheet=parsed[keys[i]];break;}}if(!sheet&&keys.length)sheet=parsed[keys[0]];if(!sheet||sheet.length<2)return[];var header=sheet[0];var idx={};header.forEach(function(h,i){var key=norm(h);idx[key]=i;});var get=function(row,key){var i=idx[norm(key)];if(i==null)return'';var v=row[i];return v==null?'':String(v);};var getNum=function(row,key){var v=get(row,key);return v===''?null:Number(v);};var reports=[];for(var r=1;r<sheet.length;r++){var row=sheet[r];if(!row||row.length===0)continue;var allEmpty=row.every(function(c){return c===''||c==null;});if(allEmpty)continue;reports.push({faena:get(row,'FAENA'),nReport:get(row,'N° REPORT').trim()||get(row,'N REPORT').trim()||get(row,'NREPORT').trim(),fecha:get(row,'FECHA'),supervisor:get(row,'SUPERVISOR'),operario:get(row,'OPERARIO'),rut:get(row,'RUT'),horaInicio:get(row,'HORA INICIO'),horaFin:get(row,'HORA FIN'),totalHoras:get(row,'TOTAL HORAS'),patente:get(row,'PATENTE'),equipo:get(row,'EQUIPO'),horometroInicial:getNum(row,'HORÓMETRO INICIAL'),horometroFinal:getNum(row,'HORÓMETRO FINAL'),totalHorometro:getNum(row,'TOTAL HORÓMETRO'),kilometros:getNum(row,'KILOMETROS'),petroleo:get(row,'PETRÓLEO')||get(row,'PETROLEO'),litros1:getNum(row,'LITROS CARGA 1')||getNum(row,'LITROS CARGA1'),litros2:getNum(row,'LITROS CARGA 2')||getNum(row,'LITROS CARGA2'),totalLitros:getNum(row,'TOTAL LITROS'),m3:getNum(row,'M3')||0,observaciones:get(row,'OBSERVACIONES'),observacionesSupervisor:get(row,'OBS. SUPERVISOR')});}return reports;}
+function applyExcelImport(mode){if(!pendingImport||!isAdmin())return;var incoming=pendingImport;if(mode==='replace'){state.reports=incoming.map(function(r){return Object.assign({},r,{id:uid(),createdAt:Date.now(),observacionesSupervisor:r.observacionesSupervisor||''});});}else{incoming.forEach(function(nr){var exist=null;for(var i=0;i<state.reports.length;i++){var r=state.reports[i];if(r.faena===nr.faena&&norm(r.nReport)===norm(nr.nReport)&&r.nReport){exist=r;break;}}if(exist){Object.assign(exist,nr,{id:exist.id,createdAt:exist.createdAt});}else{state.reports.push(Object.assign({},nr,{id:uid(),createdAt:Date.now(),observacionesSupervisor:nr.observacionesSupervisor||''}));}});}saveState();pendingImport=null;$('imp-panel').classList.add('hidden');miniMsg('imp-msg',mode==='replace'?'Base reemplazada con los reportes del Excel.':'Reportes del Excel fusionados/actualizados correctamente.',true);refreshAll();}
+function cancelExcelImport(){pendingImport=null;$('imp-panel').classList.add('hidden');}
+/* ================= RESPALDO DE LA BASE DE DATOS ================= */
+var pendingBD=null;
+function backupPayload(){return{app:'sistema-reportes-faena',version:3,fecha:new Date().toISOString(),db:{faenas:state.faenas,personnel:state.personnel,reports:state.reports,m3Extras:state.m3Extras,keywords:state.keywords}};}
+function bdEncode(obj){return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));}
+function bdDecode(code){return JSON.parse(decodeURIComponent(escape(atob(String(code||'').trim()))));}
+function normBackup(obj){if(!obj||typeof obj!=='object')return null;var db=(obj.db&&typeof obj.db==='object')?obj.db:obj;var reps=Array.isArray(db.reports)?db.reports:(Array.isArray(db.reportes)?db.reportes:null);if(!reps)return null;return{faenas:Array.isArray(db.faenas)?db.faenas:[],personnel:Array.isArray(db.personnel)?db.personnel:(Array.isArray(db.personal)?db.personal:[]),reports:reps,m3Extras:Array.isArray(db.m3Extras)?db.m3Extras:[],keywords:Array.isArray(db.keywords)?db.keywords:DEFAULT_KEYWORDS.slice(),vehiculos:Array.isArray(db.vehiculos)?db.vehiculos:[],config:(db.config&&typeof db.config==='object')?{excelUploadUrl:typeof db.config.excelUploadUrl==='string'?db.config.excelUploadUrl:'',excelUploadToken:typeof db.config.excelUploadToken==='string'?db.config.excelUploadToken:''}:{excelUploadUrl:'',excelUploadToken:''}};}
+function bdStats(){var el=$('bd-stats');if(!el)return;el.textContent=state.reports.length+' REPORTES · '+state.personnel.length+' PERSONAL · '+state.faenas.length+' FAENAS';}
+function exportBD(){downloadBlob(new Blob([JSON.stringify(backupPayload(),null,1)],{type:'application/json'}),'Respaldo_BD_Reportes_'+todayISO()+'.json');miniMsg('bd-msg','Respaldo descargado.',true);}
+function copyBDCode(){var code=bdEncode(backupPayload());$('bd-codigo').value=code;var ok=function(){miniMsg('bd-msg','Código generado (~'+Math.max(1,Math.round(code.length/1024))+' KB).',true);};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(ok,function(){ok();});}else{ok();}}
+function bdFilePick(){$('bd-file').click();}
+function bdFileChange(inp){var f=inp.files&&inp.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{showBDImport(normBackup(JSON.parse(rd.result)),'archivo');}catch(err){miniMsg('bd-msg','El archivo no es un respaldo válido.',false);}};rd.readAsText(f);inp.value='';}
+function restoreBDCode(){var nb=null;try{nb=normBackup(bdDecode($('bd-codigo').value));}catch(err){nb=null;}showBDImport(nb,'código');}
+function showBDImport(nb,origen){if(!nb){miniMsg('bd-msg','El respaldo no es válido.',false);return;}pendingBD=nb;$('bd-imp-info').textContent='Respaldo por '+origen+': '+nb.reports.length+' reportes · '+nb.personnel.length+' personal · '+nb.faenas.length+' faenas.';$('bd-import-panel').classList.remove('hidden');}
+function mergeById(cur,inc){var m=new Map();cur.forEach(function(x){m.set(x.id,x);});inc.forEach(function(x){if(!m.has(x.id))m.set(x.id,x);});return Array.from(m.values());}
+function bdApply(mode){if(!pendingBD)return;if(mode==='replace'){if(pendingBD.faenas.length)state.faenas=pendingBD.faenas.slice();state.personnel=pendingBD.personnel.slice();state.reports=pendingBD.reports.slice();state.m3Extras=pendingBD.m3Extras.slice();if(pendingBD.keywords&&pendingBD.keywords.length)state.keywords=pendingBD.keywords.slice();}else{pendingBD.faenas.forEach(function(f){if(state.faenas.indexOf(f)<0)state.faenas.push(f);});state.personnel=mergeById(state.personnel,pendingBD.personnel);state.reports=mergeById(state.reports,pendingBD.reports);state.m3Extras=mergeById(state.m3Extras,pendingBD.m3Extras);}saveState();pendingBD=null;$('bd-import-panel').classList.add('hidden');$('bd-codigo').value='';editingId=null;editPersonaId=null;hsDetailId=null;refreshAll();bdStats();miniMsg('bd-msg',mode==='replace'?'Base restaurada (reemplazo total).':'Respaldo fusionado.',true);}
+function bdWipe(){if(!isAdmin())return;var nR=state.reports.length,nP=state.personnel.length,nF=state.faenas.length;if(!nR&&!nP){miniMsg('bd-msg','La base ya está vacía.',true);return;}if(!confirm('CONFIRMACIÓN 1 de 3 — BORRAR TODA LA BASE DE DATOS\n\nSe eliminarán '+nR+' reportes, '+nP+' personal, '+nF+' faenas. ¿Desea seguir?')){miniMsg('bd-msg','Borrado cancelado.',true);return;}if(confirm('CONFIRMACIÓN 2 de 3 — ¿Descargar respaldo JSON antes de borrar?')){exportBD();}if(!confirm('CONFIRMACIÓN 3 de 3 — Acción DEFINITIVA e IRREVERSIBLE. ¿Confirma?')){miniMsg('bd-msg','Borrado cancelado.',true);return;}var palabra=prompt('Escriba la palabra BORRAR (mayúsculas) para confirmar:','');if(String(palabra||'').trim().toUpperCase()!=='BORRAR'){miniMsg('bd-msg','Borrado cancelado: palabra incorrecta.',true);return;}state.faenas=['ROCAS 3'];state.personnel=[];state.reports=[];state.m3Extras=[];state.keywords=DEFAULT_KEYWORDS.slice();saveState();editingId=null;editPersonaId=null;hsDetailId=null;pendingBD=null;$('bd-import-panel').classList.add('hidden');refreshAll();bdStats();miniMsg('bd-msg','Base de datos borrada POR COMPLETO.',true);}
+/* ================= EVENTOS E INICIALIZACIÓN ================= */
+function refreshAll(){renderFaenaSelects();renderOperarioEquipoSelects();renderUltimos();renderPersonal();renderVehiculos();renderVehDatalist();loadExcelConfig();renderM3();renderHistOp();renderHistSup();if(activeTab==='stats')renderStats();renderExportInfo();bdStats();}
+function listActions(e){var b=e.target.closest('[data-act]');if(!b)return;var id=b.getAttribute('data-id');var act=b.getAttribute('data-act');if(act==='editar')startEdit(id);else if(act==='guardar')saveReport();else if(act==='eliminar')deleteReport(id);else if(act==='detalle')openHsDetail(id);else if(act==='ver')openReportDetailModal(id);else if(act==='excel')exportSingleReportExcel(id);else if(act==='imp')importSingleReportExcel(id);else if(act==='wa')openWhatsAppModal(id);else if(act==='kwdel')removeKeyword(parseInt(b.getAttribute('data-idx'),10));}
+function bind(){$('btn-login').addEventListener('click',doLogin);$('login-pass').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});$('login-user').addEventListener('keydown',function(e){if(e.key==='Enter')doLogin();});$('btn-logout').addEventListener('click',doLogout);var tabs=document.querySelectorAll('.tab');for(var i=0;i<tabs.length;i++)tabs[i].addEventListener('click',function(){if(!this.classList.contains('hidden'))switchTab(this.getAttribute('data-tab'));});
+$('f-hini').addEventListener('change',updateTotalHoras);$('f-hfin').addEventListener('change',updateTotalHoras);$('f-hoini').addEventListener('input',updateTotalHorometro);$('f-hofin').addEventListener('input',updateTotalHorometro);$('f-faena').addEventListener('change',suggestNReport);$('f-faena').addEventListener('change',checkNReportDuplicate);$('f-nreport').addEventListener('input',checkNReportDuplicate);$('f-operario').addEventListener('change',autofillOperario);
+$('p-si').addEventListener('change',function(){if(this.checked)petShowSI();else petReset();});$('p-no').addEventListener('change',function(){if(this.checked){$('p-si').checked=false;$('p-cargas').classList.add('hidden');$('p-cargas-list').innerHTML='';$('p-total-litros').textContent='0';}else{petReset();}});$('p-add-carga').addEventListener('click',function(){var vals=petCargasVals();if(vals.length<2){vals.push(null);$('p-cargas-list').innerHTML=cargaInputsHTML(vals);$('p-add-carga').classList.add('hidden');updateLitros();}});$('p-cargas-list').addEventListener('input',function(e){if(e.target.classList&&e.target.classList.contains('p-litro'))updateLitros();});
+$('btn-guardar-report').addEventListener('click',saveReport);$('btn-cancelar-edicion').addEventListener('click',function(){clearEditMode();renderUltimos();renderHistOp();renderHistSup();formMsg('Edición cancelada.',true);hidePostSave();});$('btn-limpiar').addEventListener('click',resetFormKeepDate);
+$('btn-ps-excel').addEventListener('click',function(){if(lastSavedReportId)exportSingleReportExcel(lastSavedReportId);});$('btn-ps-whatsapp').addEventListener('click',function(){if(lastSavedReportId)openWhatsAppModal(lastSavedReportId);});$('btn-ps-cerrar').addEventListener('click',hidePostSave);
+$('btn-wa-enviar').addEventListener('click',function(){var id=this.getAttribute('data-id');if(id)sendWhatsAppNow(id);});$('btn-wa-cerrar').addEventListener('click',closeWhatsAppModal);$('modal-wa').addEventListener('click',function(e){if(e.target===this)closeWhatsAppModal();});
+var nf=document.querySelectorAll('.open-faena-modal');for(var k=0;k<nf.length;k++)nf[k].addEventListener('click',openFaenaModal);$('btn-guardar-faena').addEventListener('click',guardarNuevaFaena);$('btn-cerrar-faena').addEventListener('click',closeFaenaModal);$('inp-nueva-faena').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();guardarNuevaFaena();}});$('modal-faena').addEventListener('click',function(e){if(e.target===this)closeFaenaModal();});
+$('btn-add-persona').addEventListener('click',addPersona);$('tb-personal').addEventListener('click',personalActions);$('m3-faena').addEventListener('change',renderM3);$('btn-add-m3x').addEventListener('click',addM3Extra);$('lista-m3x').addEventListener('click',function(e){if(!canDelete())return;var b=e.target.closest('[data-act="xdel"]');if(b){state.m3Extras=state.m3Extras.filter(function(x){return x.id!==b.getAttribute('data-id');});saveState();renderM3();refreshAfterM3();}});$('kw-list').addEventListener('click',function(e){var b=e.target.closest('[data-act="kwdel"]');if(b){removeKeyword(parseInt(b.getAttribute('data-idx'),10));}});
+$('ho-faena').addEventListener('change',renderHistOp);$('ho-operario').addEventListener('change',renderHistOp);$('lista-ultimos').addEventListener('click',listActions);$('lista-histop').addEventListener('click',listActions);$('lista-histsup').addEventListener('click',listActions);$('hs-faena').addEventListener('change',renderHistSup);$('btn-hs-editar').addEventListener('click',function(){if(hsDetailId)startEdit(hsDetailId);});$('btn-hs-cerrar').addEventListener('click',function(){hsDetailId=null;$('hs-detalle-card').classList.add('hidden');});var stb=document.querySelectorAll('.subtab');for(var j=0;j<stb.length;j++)stb[j].addEventListener('click',function(){switchSub(this.getAttribute('data-sub'));});$('btn-guardar-obs').addEventListener('click',guardarObs);
+$('st-faena').addEventListener('change',renderStats);$('st-operario').addEventListener('change',renderStats);$('st-equipo').addEventListener('change',renderStats);$('st-desde').addEventListener('change',renderStats);$('st-hasta').addEventListener('change',renderStats);$('st-fecha').addEventListener('change',renderStats);$('btn-st-aplicar').addEventListener('click',renderStats);var pb=document.querySelectorAll('.pbtn[data-p]');for(var m=0;m<pb.length;m++)pb[m].addEventListener('click',function(){stPeriod=this.getAttribute('data-p');var all=document.querySelectorAll('.pbtn[data-p]');for(var q=0;q<all.length;q++)all[q].classList.toggle('active',all[q]===this);var refWrap=$('st-ref-wrap');refWrap.classList.toggle('hidden',stPeriod==='total');renderStats();});$('st-m3-add').addEventListener('input',function(){updateValAdicional();});$('btn-add-kw').addEventListener('click',addKeyword);
+$('btn-top-exportar').addEventListener('click',function(){switchTab('respaldo');});var xb=document.querySelectorAll('.xpbtn');for(var xi=0;xi<xb.length;xi++)xb[xi].addEventListener('click',function(){setExpPeriod(this.getAttribute('data-xp'));});['ex-faena','ex-operario','ex-dia','ex-semana','ex-mes','ex-desde','ex-hasta'].forEach(function(id){$(id).addEventListener('change',renderExportInfo);});$('btn-exp-word').addEventListener('click',exportWord);$('btn-exp-excel').addEventListener('click',exportExcel);$('btn-exp-todos').addEventListener('click',exportAllReports);
+$('btn-imp-excel').addEventListener('click',pickExcelImport);$('imp-excel-file').addEventListener('change',function(){onExcelFileChange(this);});$('imp-reemplazar').addEventListener('click',function(){applyExcelImport('replace');});$('imp-fusionar').addEventListener('click',function(){applyExcelImport('merge');});$('imp-cancelar').addEventListener('click',cancelExcelImport);
+$('bd-exportar').addEventListener('click',exportBD);$('bd-copiar').addEventListener('click',copyBDCode);$('bd-file-btn').addEventListener('click',bdFilePick);$('bd-file').addEventListener('change',function(){bdFileChange(this);});$('bd-restaurar').addEventListener('click',restoreBDCode);$('bd-reemplazar').addEventListener('click',function(){bdApply('replace');});$('bd-fusionar').addEventListener('click',function(){bdApply('merge');});$('bd-cancelar').addEventListener('click',function(){pendingBD=null;$('bd-import-panel').classList.add('hidden');});$('bd-borrar').addEventListener('click',bdWipe);
+$('btn-add-vehiculo').addEventListener('click',addVehiculo);$('btn-import-veh').addEventListener('click',importVehiculos);$('btn-import-veh-ok').addEventListener('click',doImportVehiculos);$('btn-import-veh-cancel').addEventListener('click',function(){$('veh-import-box').classList.add('hidden');});$('tb-vehiculos').addEventListener('click',vehiculoActions);$('f-patente').addEventListener('input',onPatenteInput);$('f-patente').addEventListener('focus',onPatenteInput);$('f-patente').addEventListener('keydown',onPatenteKeydown);$('f-patente').addEventListener('blur',onPatenteBlur);document.addEventListener('click',function(e){if(!e.target.closest('#f-patente')&&!e.target.closest('#patente-suggest'))hidePatenteSuggestions();});$('btn-ps-ver').addEventListener('click',function(){if(lastSavedReportId)openReportDetailModal(lastSavedReportId);});$('btn-save-config').addEventListener('click',saveExcelConfig);$('btn-test-upload').addEventListener('click',testExcelUpload);$('btn-cerrar-detalle').addEventListener('click',closeReportDetailModal);$('modal-detalle').addEventListener('click',function(e){if(e.target===this)closeReportDetailModal();});document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeFaenaModal();closeWhatsAppModal();closeReportDetailModal();}});}
+function init(){loadState();bind();$('f-fecha').value=todayISO();$('st-fecha').value=todayISO();$('st-desde').value='';$('st-hasta').value='';$('ex-dia').value=todayISO();$('ex-semana').value=todayISO();$('ex-mes').value=todayISO().slice(0,7);setExpPeriod('total');renderFaenaSelects();renderOperarioEquipoSelects();refreshAll();$('chip-hoy').textContent='HOY: '+fmtFecha(todayISO());if(restoreSession()){showApp();}else{$('login-user').focus();}}
+document.addEventListener('DOMContentLoaded',init);
+
+/* ================= SERVICE WORKER (PWA) ================= */
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      console.log('[PWA] Service Worker registrado. Scope:', reg.scope);
+    }).catch(function(err){
+      console.warn('[PWA] No se pudo registrar el Service Worker:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
